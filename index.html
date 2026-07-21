@@ -69,23 +69,58 @@ function openTab(t){curTab=t;renderTabs();renderContent();}
 function saveToFB(col,arr){let o={};arr.forEach(i=>o[i.id]=i);db.ref('thennala_v12_full/'+col).set(o);}
 
 
-// --- AUTO LIVE NEWS ---
+
+
+
+// --- AUTO LIVE NEWS FIXED 100% ---
 let autoNewsEnabled = localStorage.getItem('autoNews')==='on';
 async function fetchAutoNews(){
- try{
-  let res = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://news.google.com/rss?hl=ml-IN&gl=IN&ceid=IN:ml');
-  let data = await res.json();
-  if(!data.items) return;
-  let newItems = data.items.slice(0,5).map((it,i)=>({id:'auto_'+i+'_'+Date.now(),title:it.title,content:it.description?.substring(0,80)||'Google News',cat:'LIVE Auto'}));
-  // merge not duplicate
-  let existingTitles = stores.news.map(n=>n.title);
-  let toAdd = newItems.filter(n=>!existingTitles.includes(n.title));
-  if(toAdd.length>0){ stores.news = [...toAdd, ...stores.news].slice(0,20); saveToFB('news',stores.news); console.log('Auto news added',toAdd.length); }
- }catch(e){console.log('auto news fail',e);}
+  try{
+    console.log('Fetching auto news...');
+    // Use multiple proxies
+    let rssUrl = encodeURIComponent('https://news.google.com/rss/search?q=Kerala+Malappuram+Thennala&hl=ml&gl=IN&ceid=IN:ml');
+    let apis = [
+      `https://api.allorigins.win/get?url=${rssUrl}`,
+      `https://api.rss2json.com/v1/api.json?rss_url=https://news.google.com/rss?hl=ml-IN&gl=IN&ceid=IN:ml`
+    ];
+    let items = [];
+    for(let api of apis){
+      try{
+        let res = await fetch(api);
+        let data = await res.json();
+        if(data.items && data.items.length){ items = data.items; break; }
+        if(data.contents){
+          // parse XML from allorigins
+          let parser = new DOMParser();
+          let xml = parser.parseFromString(data.contents, "text/xml");
+          let xmlItems = xml.querySelectorAll('item');
+          items = Array.from(xmlItems).slice(0,6).map(it=>({title: it.querySelector('title')?.textContent, description: it.querySelector('description')?.textContent, link: it.querySelector('link')?.textContent}));
+          if(items.length) break;
+        }
+      }catch(e){ console.log('api fail',e); continue; }
+    }
+    if(!items.length) return;
+    let toAdd = items.slice(0,4).map((it,i)=>({id:'auto_'+Date.now()+'_'+i, title:'🔴 '+(it.title||'Live News'), content:(it.description||'').substring(0,60)+' - Auto LIVE', cat:'Auto LIVE', isAuto:true}));
+    // Filter duplicate titles
+    let existing = stores.news.map(n=>n.title);
+    let fresh = toAdd.filter(n=>!existing.includes(n.title) && !existing.some(e=>e.includes(n.title.substring(0,20))));
+    if(fresh.length){
+      stores.news = [...fresh, ...stores.news].slice(0,25);
+      saveToFB('news',stores.news);
+      console.log('Auto added',fresh.length);
+      if(document.getElementById('content')) renderContent();
+    }
+  }catch(e){ console.error('auto news error',e); }
 }
-function toggleAutoNews(){ autoNewsEnabled=!autoNewsEnabled; localStorage.setItem('autoNews',autoNewsEnabled?'on':'off'); document.getElementById('autoBtn').innerText=autoNewsEnabled?'🔴 Auto ON':'⚪ Auto OFF'; if(autoNewsEnabled){fetchAutoNews(); setInterval(fetchAutoNews, 300000);} location.reload();}
-// Auto start if enabled
-if(autoNewsEnabled){ setTimeout(fetchAutoNews,2000); setInterval(fetchAutoNews, 300000); }
+function toggleAutoNews(){
+  autoNewsEnabled=!autoNewsEnabled;
+  localStorage.setItem('autoNews',autoNewsEnabled?'on':'off');
+  let btn=document.getElementById('autoBtn');
+  if(btn) btn.innerHTML=autoNewsEnabled?'🔴 Auto LIVE ON':'⚪ Auto OFF';
+  if(autoNewsEnabled){ fetchAutoNews(); setInterval(fetchAutoNews, 180000); alert('Auto LIVE ON! 3 മിനിറ്റിൽ News Auto വരും'); }
+  else alert('Auto OFF');
+}
+setTimeout(()=>{ if(autoNewsEnabled) fetchAutoNews(); setInterval(()=>{ if(autoNewsEnabled) fetchAutoNews(); },180000); },3000);
 
 // Listen
 Object.keys(stores).forEach(col=>{
