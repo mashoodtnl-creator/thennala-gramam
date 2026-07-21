@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="ml"><head><!-- PLAYABLE_TOUCH_PATCH_V1 --><script>
+<html lang="ml">
+<head><!-- PLAYABLE_TOUCH_PATCH_V1 --><script>
 (function() {
   if (window.__playableTouchPatchInstalled) return;
   window.__playableTouchPatchInstalled = true;
@@ -18,155 +19,290 @@
     return origAdd.call(this, type, listener, options);
   };
 })();
-</script><script>window.Intl=window.Intl||{};Intl.t=function(s){return(Intl._locale&&Intl._locale[s])||s;};</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>തെന്നല ഗ്രാമം v17 AUTO LIVE</title>
-<script src="https://cdn.tailwindcss.com"></script>
+</script><script>window.Intl=window.Intl||{};Intl.t=function(s){return(Intl._locale&&Intl._locale[s])||s;};</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>തെന്നല ഗ്രാമം - Official Portal</title>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-<style>body{font-family:system-ui} .marq{animation:m 40s linear infinite} @keyframes m{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}}</style>
-</head><body class="bg-gray-900 text-white">
-<div class="max-w-6xl mx-auto p-2">
-<div class="bg-gradient-to-r from-emerald-900 to-green-800 p-3 rounded-xl flex justify-between items-center">
-<div><h1 class="text-xl font-black">തെന്നല ഗ്രാമം v17 🔴 AUTO LIVE</h1><p class="text-xs opacity-80">തെന്നല മലപ്പുറം കേരളം • തിരൂരങ്ങാടി താലൂക്ക് ഹെഡ് ഹോസ്പിറ്റൽ • eHealth</p><p id="clock" class="text-xs mt-1"></p></div>
-<button id="adminBtn" onclick="adminToggle()" class="bg-yellow-500 text-black px-3 py-1 rounded font-bold text-xs">🔐 അഡ്മിൻ</button>
-</div>
-<div id="cal" class="bg-gray-800 mt-2 p-2 rounded text-xs"></div>
-<div class="flex gap-1 overflow-x-auto mt-2 pb-1" id="tabs"></div>
-<div id="content" class="mt-3"></div>
+<style>
+  :root { --green:#0a5c36; --light:#e8f5e9; --gold:#ffb300; --dark:#022c22; }
+  body { font-family: 'Noto Sans Malayalam', system-ui, sans-serif; background: #f1f8e9; color: #1b2a1b; margin:0; min-height:100vh; }
+  .topbar { background: linear-gradient(135deg, #0a5c36 0%, #1b8a4c 100%); color: white; padding: 14px 16px; position: sticky; top:0; z-index:30; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  .topbar h1 { margin:0; font-size:1.35rem; font-weight:900; letter-spacing:-0.5px; }
+  .topbar h1 span { color: #ffe082; }
+  .topbar p { margin:2px 0 0 0; font-size:0.70rem; opacity:0.9; }
+  .topbar .actions { display:flex; gap:6px; }
+  .btn { padding:7px 12px; border-radius:20px; font-weight:700; font-size:0.75rem; border:none; cursor:pointer; transition:0.2s; }
+  .btn-gold { background:#ffb300; color:#000; }
+  .btn-green { background:#0a5c36; color:white; }
+  .btn-light { background:white; color:#0a5c36; border:1px solid #a5d6a7; }
+  .btn:active { transform:scale(0.95); }
+  .container { max-width:1100px; margin:0 auto; padding:10px; }
+  .cal { background:linear-gradient(135deg, #ffffff, #e8f5e9); border-left:5px solid #ffb300; border-right:5px solid #0a5c36; padding:10px 14px; border-radius:10px; font-size:0.75rem; font-weight:700; margin-top:10px; box-shadow:0 4px 12px rgba(0,0,0,0.08); color:#1b5e20; display:block; min-height:20px; }
+  .tabs { display:flex; gap:6px; overflow-x:auto; margin-top:12px; padding-bottom:6px; scrollbar-width:none; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tab { padding:9px 14px; border-radius:20px; font-size:0.78rem; font-weight:700; white-space:nowrap; cursor:pointer; border:1.5px solid #c8e6c9; background:white; color:#2e7d32; }
+  .tab.active { background:#0a5c36; color:white; border-color:#0a5c36; box-shadow:0 4px 10px rgba(10,92,54,0.3); }
+  .card { background:white; border-radius:14px; padding:14px; margin-top:10px; box-shadow:0 4px 12px rgba(0,0,0,0.05); border:1px solid #e8f5e9; }
+  .card-title { font-size:0.95rem; font-weight:800; color:#0a5c36; margin:0 0 10px 0; display:flex; justify-content:space-between; align-items:center; }
+  .item { background:#f9fbe7; border:1px solid #e6ee9c; border-radius:10px; padding:10px 12px; margin-top:8px; display:flex; justify-content:space-between; gap:8px; }
+  .item b { color:#1b5e20; font-size:0.85rem; } .news-headline { color:#f9a825 !important; background: linear-gradient(90deg, #ff6f00, #ffb300); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight:900; font-size:0.95rem !important; text-shadow: 0 1px 2px rgba(255,179,0,0.3); } .item.news-item b { color:#e65100; font-size:0.90rem; font-weight:800; } .item.news-item { background:linear-gradient(135deg, #fff8e1, #ffecb3); border:1.5px solid #ffb300; border-left:4px solid #ff6f00; }
+  .item p { margin:3px 0 0 0; font-size:0.75rem; color:#558b2f; line-height:1.4; }
+  .gallery-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  @media(min-width:600px){ .gallery-grid{ grid-template-columns:1fr 1fr 1fr; } }
+  .gallery-item { position:relative; border-radius:12px; overflow:hidden; aspect-ratio:1; background:#e8f5e9; border:2px solid white; box-shadow:0 3px 8px rgba(0,0,0,0.1); }
+  .gallery-item img { width:100%; height:100%; object-fit:cover; }
+  .gallery-item .cap { position:absolute; bottom:0; left:0; right:0; background:linear-gradient(transparent, rgba(0,0,0,0.8)); color:white; padding:20px 8px 6px 8px; font-size:0.70rem; font-weight:600; }
+  .service-link { display:flex; align-items:center; gap:10px; padding:12px; background:white; border:1px solid #c8e6c9; border-radius:12px; margin-top:8px; text-decoration:none; color:inherit; }
+  .service-link:hover { background:#e8f5e9; border-color:#0a5c36; }
+  .service-icon { width:42px; height:42px; border-radius:10px; background:#e8f5e9; display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex-shrink:0; }
+  .marq { background:#0a5c36; color:#fff8e1; padding:6px 10px; border-radius:20px; margin-top:10px; overflow:hidden; font-size:0.75rem; }
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.6); display:none; align-items:center; justify-content:center; padding:12px; z-index:50; backdrop-filter:blur(4px); }
+  .modal { background:white; padding:18px; border-radius:16px; width:100%; max-width:420px; max-height:85vh; overflow-y:auto; box-shadow:0 20px 40px rgba(0,0,0,0.2); }
+  .form-input, .form-select { width:100%; padding:10px 12px; border-radius:10px; border:1.5px solid #c8e6c9; background:#f1f8e9; font-size:0.85rem; margin-bottom:8px; box-sizing:border-box; }
+  .form-input:focus { outline:none; border-color:#0a5c36; background:white; }
+  table { width:100%; font-size:0.78rem; border-collapse:collapse; }
+  th { text-align:left; padding:8px; color:#0a5c36; border-bottom:2px solid #c8e6c9; }
+  td { padding:8px; border-top:1px solid #e8f5e9; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <div>
+      <h1>🌴 തെന്നല <span>ഗ്രാമം</span> 🔴 LIVE</h1>
+      <p>തെന്നല • മലപ്പുറം • കേരളം • തിരൂരങ്ങാടി താലൂക്ക് • eHealth</p>
+      <p id="clock" style="font-family:monospace; font-size:0.70rem; opacity:0.8; margin-top:3px;"></p>
+    </div>
+    <div class="topbar actions" style="flex-direction:column;">
+      <button id="autoBtn" onclick="toggleAutoNews()" class="btn btn-gold">🔴 AUTO ON</button>
+      <button id="adminBtn" onclick="adminToggle()" class="btn btn-light" style="font-size:0.65rem;">🔐 അഡ്മിൻ</button>
+    </div>
+  </div>
 </div>
 
-<div id="modal" class="fixed inset-0 bg-black/80 hidden flex items-center justify-center p-3 z-50"><div class="bg-gray-800 p-4 rounded w-full max-w-md"><h3 id="mTitle" class="font-bold mb-2"></h3><div id="mBody"></div><div class="flex gap-2 mt-3"><button onclick="saveModal()" class="bg-emerald-600 px-4 py-2 rounded w-full">Save LIVE</button><button onclick="closeModal()" class="bg-gray-600 px-4 py-2 rounded">Close</button></div></div></div>
+<div class="container">
+  <div id="cal" class="cal"></div>
+  <div id="tabs" class="tabs"></div>
+  <div id="content" style="margin-top:12px;"></div>
+</div>
+
+<div id="modal" class="modal-bg">
+  <div class="modal">
+    <h3 id="mTitle" style="margin:0 0 12px 0; color:#0a5c36; font-weight:800;"></h3>
+    <div id="mBody"></div>
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button onclick="saveModal()" class="btn btn-green" style="flex:1; padding:11px; border-radius:10px;">💾 Save LIVE</button>
+      <button onclick="closeModal()" class="btn btn-light" style="flex:1; padding:11px; border-radius:10px;">Close</button>
+    </div>
+  </div>
+</div>
 
 <script>
 const firebaseConfig = {apiKey:"AIzaSyAMgfioVqgKQfOfiPsc1TDlTuWZZyH0Zq0",authDomain:"mashood-kuri.firebaseapp.com",databaseURL:"https://mashood-kuri-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"mashood-kuri",storageBucket:"mashood-kuri.firebasestorage.app",messagingSenderId:"1016691708150",appId:"1:1016691708150:web:02d79ef9ddc5dff3285cd7",measurementId:"G-GM1H5BZB4C"};
 firebase.initializeApp(firebaseConfig); const db=firebase.database();
 let isAdmin=localStorage.getItem('thennala_admin')==='yes';
-let curTab='home'; let editId=null; let editCol=null;
-let stores={news:[],shops:[],services:[],doctors:[],bus:[],auto:[],blood:[],market:[]};
+let curTab='home', editId=null, editCol=null, newsFilter='എല്ലാം', serviceFilter='എല്ലാം';
+let stores={news:[], shops:[], services:[], doctors:[], bus:[], auto:[], blood:[], market:[], emergency:[], alerts:[], gallery:[], publicservices:[]};
+
 const demo={
-news:[{id:'n1',title:'തെന്നലയിൽ ഇന്ന് പെരുന്നാൾ ആഘോഷം',content:'വിപുലമായ പരിപാടികൾ',cat:'തെന്നല'},{id:'n2',title:'തിരൂരങ്ങാടി ഹോസ്പിറ്റൽ OP സമയം',content:'രാവിലെ 8 മുതൽ',cat:'മലപ്പുറം'}],
-shops:[{id:'s1',name:'സിറ്റി മെഡിക്കൽസ്',cat:'മെഡിക്കൽ',phone:'9876543210',loc:'തെന്നല'},{id:'s2',name:'തെന്നല മൊബൈൽസ്',cat:'മൊബൈൽ',phone:'9876543211',loc:'തെന്നല'}],
+news:[{id:'n1',title:'തെന്നലയിൽ ഇന്ന് പെരുന്നാൾ ആഘോഷം',content:'വിപുലമായ പരിപാടികൾ',cat:'മലപ്പുറം'},{id:'n2',title:'കേരളത്തിൽ മഴ മുന്നറിയിപ്പ്',content:'ശക്തമായ മഴ',cat:'കേരളം'}],
+shops:[{id:'s1',name:'സിറ്റി മെഡിക്കൽസ്',cat:'മെഡിക്കൽ',phone:'9876543210',loc:'തെന്നല'}],
 services:[{id:'sv1',name:'അഷ്‌റഫ് ഇലക്ട്രീഷ്യൻ',cat:'ഇലക്ട്രീഷ്യൻ',phone:'9876543212'},{id:'sv2',name:'ബഷീർ പ്ലംബർ',cat:'പ്ലംബർ',phone:'9876543214'},{id:'sv3',name:'സലാം പെയിന്റർ',cat:'പെയിന്റർ',phone:'9876543215'}],
-doctors:[{id:'d1',name:'ഡോ. അഹമ്മദ് അലി',dept:'ജനറൽ',days:'തിങ്കൾ,ബുധൻ',time:'9AM-1PM'},{id:'d2',name:'ഡോ. ഫാത്തിമ',dept:'ഗൈനക്കോളജി',days:'ചൊവ്വ,വ്യാഴം',time:'10AM-2PM'}],
+doctors:[{id:'d1',name:'ഡോ. അഹമ്മദ് അലി',dept:'ജനറൽ',days:'തിങ്കൾ,ബുധൻ',time:'9AM-1PM'}],
 bus:[{id:'b1',name:'തെന്നല - തിരൂർ',time:'7:00 AM',route:'വഴി തിരൂരങ്ങാടി'}],
-auto:[{id:'a1',name:'ഷംസു ഓട്ടോ',phone:'9876543213',stand:'തെന്നല സ്റ്റാൻഡ്'}],
+auto:[{id:'a1',name:'ഷംസു ഓട്ടോ',phone:'9876543213',stand:'തെന്നല'}],
 blood:[{id:'bl1',name:'മഷൂദ്',group:'O+',phone:'9744436943'}],
-market:[{id:'m1',item:'തക്കാളി',price:'30',unit:'kg',shop:'ചന്ത'}]
+market:[{id:'m1',item:'തക്കാളി',price:'30',unit:'kg',shop:'ചന്ത'}],
+emergency:[{id:'e1',name:'തിരൂരങ്ങാടി പോലീസ്',phone:'04942460233',cat:'പോലീസ്'},{id:'e2',name:'താലൂക്ക് ഹോസ്പിറ്റൽ',phone:'04942460222',cat:'ആശുപത്രി'}],
+alerts:[{id:'al1',title:'മെഡിക്കൽ ക്യാമ്പ്',content:'നാളെ പഞ്ചായത്തിൽ',date:'2026-07-22'}],
+gallery:[],
+publicservices:[
+{name:'🏠 LIFE ഭവന പദ്ധതി',desc:'ഭവന പദ്ധതി അപേക്ഷ, സ്റ്റാറ്റസ് പരിശോധന',link:'https://life.lsgkerala.gov.in',icon:'🏠'},
+{name:'💧 ജലനിധി ബിൽ - തെന്നല പഞ്ചായത്ത്',desc:'തെന്നല ഗ്രാമപഞ്ചായത്ത് ജലനിധി വാട്ടർ ബിൽ ഓൺലൈൻ അടയ്ക്കുക',link:'https://wsp.lsgkerala.gov.in',icon:'💧'},
+{name:'💧 KWA വാട്ടർ ബിൽ',desc:'കേരള വാട്ടർ അതോറിറ്റി ബിൽ',link:'https://kwa.kerala.gov.in',icon:'🚰'},
+{name:'🍚 റേഷൻ കാർഡ്',desc:'റേഷൻ കാർഡ് അപേക്ഷ, തിരുത്തൽ, ഡൗൺലോഡ്',link:'https://civilsupplieskerala.gov.in',icon:'🍚'},
+{name:'📜 സർട്ടിഫിക്കറ്റുകൾ (e-District)',desc:'ജാതി, വരുമാനം, താമസം, കുടുംബശ്രീ സർട്ടിഫിക്കറ്റ്',link:'https://edistrict.kerala.gov.in',icon:'📜'},
+{name:'🏥 e-Health OP Ticket',desc:'തിരൂരങ്ങാടി താലൂക്ക് ഹോസ്പിറ്റൽ ടിക്കറ്റ്',link:'https://ehealth.kerala.gov.in',icon:'🏥'},
+{name:'🏛️ പഞ്ചായത്ത് നികുതി',desc:'വസ്തു നികുതി, കെട്ടിട നികുതി ഓൺലൈൻ',link:'https://tax.lsgkerala.gov.in',icon:'🏛️'},
+{name:'📄 ജനന / മരണ സർട്ടിഫിക്കറ്റ്',desc:'Birth & Death Certificate',link:'https://cr.lsgkerala.gov.in',icon:'👶'},
+{name:'🏗️ ബിൽഡിംഗ് പെർമിറ്റ്',desc:'K-SMART - കെട്ടിട നിർമ്മാണ അനുമതി',link:'https://ksmart.lsgkerala.gov.in',icon:'🏗️'},
+{name:'💡 KSEB ബിൽ പേയ്മെന്റ്',desc:'വൈദ്യുതി ബിൽ ഓൺലൈൻ അടയ്ക്കുക',link:'https://wss.kseb.in',icon:'💡'},
+{name:'🗳️ വോട്ടർ സേവനങ്ങൾ',desc:'വോട്ടർ ലിസ്റ്റ്, പുതിയ ID',link:'https://voters.eci.gov.in',icon:'🗳️'},
+{name:'🪪 ആധാർ സേവനങ്ങൾ',desc:'ആധാർ ഡൗൺലോഡ്, അപ്ഡേറ്റ്, സ്റ്റാറ്റസ്',link:'https://myaadhaar.uidai.gov.in',icon:'🪪'},
+{name:'🚜 കർഷക സേവനങ്ങൾ',desc:'PM കിസാൻ, കർഷക രജിസ്ട്രേഷൻ',link:'https://www.pmkisan.gov.in',icon:'🚜'},
+{name:'👩‍🎓 സ്കോളർഷിപ്പ്',desc:'വിദ്യാർത്ഥി സ്കോളർഷിപ്പ് വിവരങ്ങൾ',link:'https://scholarships.gov.in',icon:'🎓'},
+{name:'📱 മീഡിയ സേവനങ്ങൾ',desc:'പരാതികൾ, അപേക്ഷകൾ ഓൺലൈൻ',link:'https://lsgkerala.gov.in',icon:'📱'}
+],
+
 };
 
-function adminToggle(){if(isAdmin){localStorage.removeItem('thennala_admin');isAdmin=false;location.reload();return;}let p=prompt('Admin Password? Contact: 9744436943');if(p==='ma7hood'){localStorage.setItem('thennala_admin','yes');isAdmin=true;updateAdminBtn();alert('Admin ON');}else alert('Wrong! Contact 9744436943');}
-function updateAdminBtn(){document.getElementById('adminBtn').innerText=isAdmin?'✅ അഡ്മിൻ Logout':'🔐 അഡ്മിൻ';}
+function adminToggle(){ if(isAdmin){localStorage.removeItem('thennala_admin');isAdmin=false;location.reload();return;} let p=prompt('Admin Password? 9744436943'); if(p==='ma7hood'){localStorage.setItem('thennala_admin','yes');isAdmin=true;updateAdminBtn();alert('Admin ON');} else alert('Wrong!');}
+function updateAdminBtn(){ document.getElementById('adminBtn').innerText=isAdmin?'✅ Logout':'🔐 അഡ്മിൻ';}
 setInterval(()=>{document.getElementById('clock').innerText=new Date().toLocaleString('en-GB');},1000);
-function getMal(){const starts=[{d:new Date(2025,7,17),m:'ചിങ്ങം',y:1201},{d:new Date(2025,8,17),m:'കന്നി',y:1201},{d:new Date(2025,9,18),m:'തുലാം',y:1201},{d:new Date(2025,10,17),m:'വൃശ്ചികം',y:1201},{d:new Date(2025,11,16),m:'ധനു',y:1201},{d:new Date(2026,0,14),m:'മകരം',y:1201},{d:new Date(2026,1,13),m:'കുംഭം',y:1201},{d:new Date(2026,2,15),m:'മീനം',y:1201},{d:new Date(2026,3,14),m:'മേടം',y:1201},{d:new Date(2026,4,15),m:'ഇടവം',y:1201},{d:new Date(2026,5,15),m:'മിഥുനം',y:1201},{d:new Date(2026,6,16),m:'കർക്കടകം',y:1201}];let now=new Date();let sel=starts[0];for(let s of starts){if(now>=s.d)sel=s;}let diff=Math.floor((now-sel.d)/86400000)+1;return sel.m+' '+diff+', '+sel.y+' കർക്കടകം 6 (Correct)';}
-function getHij(){const base=new Date(2026,6,20);let diff=Math.floor((new Date()-base)/86400000);let day=6+diff;return 'സഫർ '+day+', 1448 / '+day+' Safar 1448H - Daily Auto';}
-function renderCal(){document.getElementById('cal').innerHTML='🇬🇧 '+new Date().toDateString()+'<br>🌴 മലയാളം: '+getMal()+'<br>☪️ ഹിജ്റ: '+getHij();}
-renderCal();
+function getMal(){ const s=[{d:new Date(2025,7,17),m:'ചിങ്ങം',y:1201},{d:new Date(2025,8,17),m:'കന്നി',y:1201},{d:new Date(2025,9,18),m:'തുലാം',y:1201},{d:new Date(2025,10,17),m:'വൃശ്ചികം',y:1201},{d:new Date(2025,11,16),m:'ധനു',y:1201},{d:new Date(2026,0,14),m:'മകരം',y:1201},{d:new Date(2026,1,13),m:'കുംഭം',y:1201},{d:new Date(2026,2,15),m:'മീനം',y:1201},{d:new Date(2026,3,14),m:'മേടം',y:1201},{d:new Date(2026,4,15),m:'ഇടവം',y:1201},{d:new Date(2026,5,15),m:'മിഥുനം',y:1201},{d:new Date(2026,6,16),m:'കർക്കടകം',y:1201}]; let n=new Date(),sel=s[0]; for(let x of s)if(n>=x.d)sel=x; let diff=Math.floor((n-sel.d)/86400000)+1; return sel.m+' '+diff+', '+sel.y; }
+function getHij(){ let b=new Date(2026,6,20), d=Math.floor((new Date()-b)/86400000), day=6+d; return 'സഫർ '+day+', 1448H'; }
+function renderCal(){ try{ let now=new Date(); let el=document.getElementById('cal'); if(el) el.innerHTML='🇬🇧 '+now.toDateString()+' | 🌴 മലയാളം: '+getMal()+' | ☪️ ഹിജ്റ: '+getHij(); }catch(e){} }
 
-const tabList=[['home','ഹോം'],['news','വാർത്ത'],['shops','കടകൾ'],['services','സേവനം'],['market','ചന്ത'],['blood','രക്തം'],['bus','ബസ്'],['auto','ഓട്ടോ'],['doctors','ആശുപത്രി']];
-function renderTabs(){document.getElementById('tabs').innerHTML=tabList.map(t=>`<button onclick="openTab('${t[0]}')" class="px-3 py-2 rounded text-xs whitespace-nowrap ${curTab===t[0]?'bg-emerald-600':'bg-gray-700'}">${t[1]}</button>`).join('');}
-function openTab(t){curTab=t;renderTabs();renderContent();}
+const tabList=[['home','🏠 ഹോം'],['news','📰 വാർത്ത'],['gallery','📸 ഗാലറി'],['publicservices','🏛️ സർക്കാർ സേവനങ്ങൾ'],['alerts','📢 അറിയിപ്പ്'],['emergency','🚨 അടിയന്തരം'],['shops','🏪 കടകൾ'],['services','🔧 സേവനം'],['market','🧺 ചന്ത'],['blood','🩸 രക്തം'],['bus','🚌 ബസ്'],['auto','🛺 ഓട്ടോ'],['doctors','👨‍⚕️ ആശുപത്രി']];
+function renderTabs(){ document.getElementById('tabs').innerHTML=tabList.map(t=>`<button onclick="openTab('${t[0]}')" class="tab ${curTab===t[0]?'active':''}">${t[1]}</button>`).join('');}
+function openTab(t){ curTab=t; renderTabs(); renderContent();}
+function saveToFB(col,arr){ let o={}; arr.forEach(i=>o[i.id]=i); db.ref('thennala_v12_full/'+col).set(o); }
+function filterService(c){ serviceFilter=c; renderContent();}
+function filterNews(c){ newsFilter=c; renderContent();}
 
-function saveToFB(col,arr){let o={};arr.forEach(i=>o[i.id]=i);db.ref('thennala_v12_full/'+col).set(o);}
-
-
-
-let serviceFilter='എല്ലാം';
-function filterService(c){ serviceFilter=c; renderContent(); }
-let autoNewsEnabled = localStorage.getItem('autoNews')==='on';
+let autoNewsEnabled=localStorage.getItem('autoNews')!=='off';
 async function fetchAutoNews(){
  try{
-  let res = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://news.google.com/rss?hl=ml-IN%26gl=IN%26ceid=IN:ml');
-  let data = await res.json();
-  if(!data.items) return;
-  let fresh = data.items.slice(0,3).map((it,i)=>({id:'auto_'+Date.now()+'_'+i, title:'🔴 '+it.title, content:(it.description||'Live News').substring(0,90), cat:'LIVE'}));
-  let existing = stores.news.map(n=>n.title.slice(0,20));
-  let toAdd = fresh.filter(n=>!existing.some(e=>n.title.includes(e)||e.includes(n.title.slice(0,20))));
-  if(toAdd.length){ stores.news=[...toAdd, ...stores.news].slice(0,25); saveToFB('news',stores.news); }
+  let feeds=['https://news.google.com/rss?hl=ml-IN&gl=IN&ceid=IN:ml','https://www.asianetnews.com/rss','https://www.mediaoneonline.com/rss','https://www.reporterlive.com/rss','https://www.mathrubhumi.com/rss'];
+  let all=[];
+  for(let url of feeds){
+   try{
+    let r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url));
+    let d=await r.json();
+    if(d.items){
+     let src=url.includes('asianet')?'Asianet':url.includes('mediaone')?'MediaOne':url.includes('reporter')?'Reporter':url.includes('mathrubhumi')?'Mathrubhumi':'Google';
+     all.push(...d.items.slice(0,2).map((it,i)=>({id:'live_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),title:'🔴 '+it.title,content:(it.description||'').replace(/<[^>]*>/g,'').slice(0,110)+'...',cat:(it.title.includes('മലപ്പുറം')||it.title.includes('തെന്നല'))?'മലപ്പുറം':src})));
+    }
+   }catch(e){}
+  }
+  if(all.length){ let exist=stores.news.map(n=>n.title); let uniq=all.filter(n=>!exist.includes(n.title)); if(uniq.length){ stores.news=[...uniq,...stores.news].slice(0,50); saveToFB('news',stores.news); } }
  }catch(e){}
 }
-function toggleAutoNews(){
- autoNewsEnabled=!autoNewsEnabled;
- localStorage.setItem('autoNews',autoNewsEnabled?'on':'off');
- let b=document.getElementById('autoBtn'); if(b) b.innerText=autoNewsEnabled?'🔴 Auto ON':'⚪ Auto OFF';
- if(autoNewsEnabled){ fetchAutoNews(); alert('Auto ON - Kerala News 3min-ൽ Auto വരും'); }
- else alert('Auto OFF');
-}
-setTimeout(()=>{ if(autoNewsEnabled) fetchAutoNews(); setInterval(()=>{ if(autoNewsEnabled) fetchAutoNews(); },180000); },3000);
+function toggleAutoNews(){ autoNewsEnabled=!autoNewsEnabled; localStorage.setItem('autoNews',autoNewsEnabled?'on':'off'); document.getElementById('autoBtn').innerText=autoNewsEnabled?'🔴 AUTO ON':'⚪ AUTO OFF'; if(autoNewsEnabled) fetchAutoNews(); renderContent(); }
+if(autoNewsEnabled){ setTimeout(fetchAutoNews,2500); setInterval(fetchAutoNews,180000); }
 
-
-// Listen
 Object.keys(stores).forEach(col=>{
  db.ref('thennala_v12_full/'+col).on('value',snap=>{
-  if(snap.val()) stores[col]=Object.values(snap.val());
-  else {stores[col]=demo[col]||[]; saveToFB(col,stores[col]);}
-  if(curTab===col || (curTab==='home' && col==='news')) renderContent();
+  if(snap.val()){ 
+   let vals=Object.values(snap.val());
+   // Force update publicservices if old data with only 1-2 items
+   if(col==='publicservices' && vals.length<5){ stores[col]=demo[col]||[]; saveToFB(col,stores[col]); }
+   else stores[col]=vals;
+  }
+  else {stores[col]=demo[col]||[]; if(demo[col]) saveToFB(col,stores[col]);}
+  if(curTab===col || curTab==='home') renderContent();
  });
 });
 
 function renderContent(){
  let h='';
  if(curTab==='home'){
-  h+=`<div class="grid grid-cols-2 gap-2"><div class="bg-blue-700 p-3 rounded"><p class="text-xs">കാലാവസ്ഥ</p><p class="font-bold">31°C മഴ സാധ്യത</p></div><div class="bg-red-700 p-3 rounded"><p class="text-xs">രക്തദാതാക്കൾ</p><p class="font-bold">${stores.blood.length} പേർ</p></div></div>`;
-  h+=`<div class="bg-black mt-2 p-2 rounded overflow-hidden"><div class="marq whitespace-nowrap">${stores.news.map(n=>n.title).join(' • ')}</div></div>`;
-  h+=`<div class="bg-gray-800 mt-2 p-2 rounded"><h3 class="font-bold">🔴 Live News</h3>${stores.news.map(n=>`<div class="bg-gray-700 mt-2 p-2 rounded flex justify-between"><div><b>${n.title}</b><p class="text-xs">${n.content}</p></div><div class="flex gap-1"><button onclick="editItem('news','${n.id}')" class="bg-blue-600 px-2 py-1 rounded text-xs">✏️</button><button onclick="delItem('news','${n.id}')" class="bg-red-600 px-2 py-1 rounded text-xs">🗑️</button></div></div>`).join('')}</div>`;
-  h+=`<div class="bg-emerald-800 mt-2 p-3 rounded"><h3 class="font-bold">eHealth Kerala - തിരൂരങ്ങാടി താലൂക്ക് ഹെഡ് ഹോസ്പിറ്റൽ</h3><button onclick="window.open('https://ehealth.kerala.gov.in/','_blank')" class="bg-black mt-2 px-3 py-2 rounded w-full">🎟️ Online OP Ticket എടുക്കുക</button></div>`;
+  h+=`<div class="card" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; background:linear-gradient(135deg, #e8f5e9, #fff);"><div><p style="font-size:0.70rem; margin:0; color:#558b2f;">കാലാവസ്ഥ</p><b style="color:#0a5c36;">31°C • മഴ സാധ്യത 🌧️</b></div><div><p style="font-size:0.70rem; margin:0; color:#558b2f;">രക്തദാതാക്കൾ</p><b style="color:#c62828;">${stores.blood.length} പേർ 🩸</b></div></div>`;
+  h+=`<div class="marq">🔴 LIVE: ${stores.news.slice(0,3).map(n=>n.title).join(' • ')}</div>`;
+  h+=`<div class="card"><div class="card-title">📸 തെന്നല ഗാലറി <button onclick="openTab('gallery')" class="btn btn-light" style="padding:4px 10px;">എല്ലാം കാണുക</button></div><div class="gallery-grid">`+stores.gallery.slice(0,4).map(g=>`<div class="gallery-item"><img src="${g.url}" onerror="this.src='https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=400'"><div class="cap">${g.title}</div></div>`).join('')+`</div></div>`;
+  h+=`<div class="card"><div class="card-title">🔴 തത്സമയ വാർത്തകൾ</div>`+stores.news.slice(0,3).map(n=>`<div class="item"><div><b>${n.title}</b><p>${n.content} <span style="color:#0a5c36; font-weight:700;">[${n.cat}]</span></p></div><button onclick="editItem('news','${n.id}')" class="btn btn-light" style="padding:4px 8px;">✏️</button></div>`).join('')+`</div>`;
+  h+=`<div class="card" style="background:linear-gradient(135deg, #0a5c36, #2e7d32); color:white;"><div style="font-weight:800;">🏛️ സർക്കാർ സേവനങ്ങൾ</div><p style="font-size:0.75rem; opacity:0.9; margin:4px 0 0 0;">LIFE, റേഷൻ, eHealth എല്ലാം ഒരിടത്ത്</p><button onclick="openTab('publicservices')" class="btn btn-gold" style="margin-top:8px; width:100%;">സേവനങ്ങൾ കാണുക →</button></div>`;
  }
  else if(curTab==='news'){
-  h+=`<div class="flex justify-between"><h2 class="font-bold">വാർത്തകൾ - എല്ലാവർക്കും Add ചെയ്യാം</h2><button onclick="addItem('news')" class="bg-emerald-600 px-2 py-1 rounded text-xs">+ വാർത്ത</button></div>`;
-  h+=stores.news.map(n=>`<div class="bg-gray-800 mt-2 p-3 rounded flex justify-between"><div><b>${n.title}</b><p class="text-xs">${n.content} - ${n.cat}</p></div><div class="flex gap-1"><button onclick="editItem('news','${n.id}')" class="bg-blue-600 px-2 rounded">✏️ Edit</button><button onclick="delItem('news','${n.id}')" class="bg-red-600 px-2 rounded">🗑️</button></div></div>`).join('');
+  h+=`<div class="card-title">📰 വാർത്തകൾ ${autoNewsEnabled?'🔴 AUTO':''} <button onclick="addItem('news')" class="btn btn-green">+ വാർത്ത</button></div>`;
+  h+=`<div class="tabs" style="margin-top:0;">${['എല്ലാം','മലപ്പുറം','കേരളം','Asianet','MediaOne','Reporter'].map(c=>`<button onclick="filterNews('${c}')" class="tab ${newsFilter===c?'active':''}">${c}</button>`).join('')}</div>`;
+  let fn=stores.news.filter(n=>newsFilter==='എല്ലാം'||n.cat===newsFilter);
+  h+=fn.map(n=>`<div class="item news-item"><div><b style="color:#bf360c; font-size:0.90rem; font-weight:900;">${n.title}</b><p style="color:#3e2723;">${n.content} <span style="font-weight:800; color:#0a5c36;">[${n.cat}]</span></p></div><div style="display:flex; gap:4px;"><button onclick="editItem('news','${n.id}')" class="btn btn-light">✏️</button><button onclick="delItem('news','${n.id}')" class="btn" style="background:#ffcdd2;">🗑️</button></div></div>`).join('');
+ }
+ else if(curTab==='gallery'){
+  h+=`<div class="card-title">📸 Village Gallery - തെന്നലയുടെ മനോഹാരിത <button onclick="addItem('gallery')" class="btn btn-green">+ ഫോട്ടോ Add</button></div>`;
+  h+=`<p style="font-size:0.75rem; color:#558b2f;">തെന്നലയിലെ പ്രധാന സ്ഥലങ്ങൾ, പള്ളികൾ, ആഘോഷങ്ങൾ, ഉത്സവങ്ങൾ</p>`;
+  if(stores.gallery.length===0){ h+=`<div class="card" style="text-align:center; padding:30px; background:#fff8e1; border:2px dashed #ffb300;"><div style="font-size:3rem;">📸</div><b style="color:#0a5c36;">ഗാലറി ശൂന്യമാണ്</b><p style="font-size:0.75rem; color:#8d6e63; margin:6px 0 0 0;">ആദ്യ ഫോട്ടോ Add ചെയ്യാൻ + ഫോട്ടോ Add ബട്ടൺ അമർത്തുക</p></div>`; }
+  h+=`<div class="gallery-grid" style="margin-top:10px;">`+stores.gallery.map(g=>`<div class="gallery-item"><img src="${g.url}"><div class="cap">${g.title} • ${g.cat||''}</div><button onclick="delItem('gallery','${g.id}')" style="position:absolute; top:4px; right:4px; background:rgba(0,0,0,0.6); color:white; border:none; border-radius:50%; width:24px; height:24px; cursor:pointer;">✕</button></div>`).join('')+`</div>`;
+ }
+ else if(curTab==='publicservices'){
+  h+=`<div class="card-title">🏛️ പഞ്ചായത്ത് / സർക്കാർ സേവനങ്ങൾ</div>`;
+  h+=`<p style="font-size:0.75rem; color:#558b2f; margin-bottom:10px;">LIFE ഭവന പദ്ധതി, റേഷൻ കാർഡ്, സർട്ടിഫിക്കറ്റുകൾ എന്നിവയ്ക്കുള്ള ലിങ്കുകൾ</p>`;
+  h+=stores.publicservices.map(s=>`<a href="${s.link}" target="_blank" class="service-link"><div class="service-icon">${s.icon}</div><div style="flex:1;"><b style="font-size:0.85rem; color:#0a5c36;">${s.name}</b><p style="font-size:0.72rem; margin:2px 0 0 0; color:#689f38;">${s.desc}</p></div><span style="color:#0a5c36;">↗️</span></a>`).join('');
+  h+=`<div class="card" style="background:linear-gradient(135deg, #e3f2fd, #bbdefb); border:2px solid #1976d2; margin-top:12px;">
+  <div style="display:flex; align-items:center; gap:10px;">
+    <div style="font-size:2rem;">💧</div>
+    <div style="flex:1;">
+      <b style="color:#0d47a1; font-size:0.90rem;">തെന്നല ജലനിധി ബിൽ എങ്ങനെ അടയ്ക്കാം?</b>
+      <p style="font-size:0.72rem; color:#1565c0; margin:4px 0 0 0; line-height:1.5;">
+        1️⃣ മുകളിലെ <b>ജലനിധി ബിൽ</b> ക്ലിക്ക് ചെയ്യുക<br>
+        2️⃣ District: <b>Malappuram</b> → Panchayat: <b>Thennala</b> Select ചെയ്യുക<br>
+        3️⃣ Consumer No / Ward No അടിച്ച് Search → Pay Online<br>
+        4️⃣ UPI / Card / Net Banking വഴി അടയ്ക്കാം
+      </p>
+      <a href="https://wsp.lsgkerala.gov.in" target="_blank" class="btn" style="background:#1976d2; color:white; margin-top:8px; display:inline-block; text-decoration:none; padding:8px 16px; border-radius:20px; font-size:0.75rem;">💧 ജലനിധി ബിൽ അടയ്ക്കുക →</a>
+    </div>
+  </div>
+</div>`;
+  h+=`<div class="card" style="background:#fff8e1; border-color:#ffe082; margin-top:12px;"><b style="color:#f57f17; font-size:0.80rem;">💡 എങ്ങനെ അപേക്ഷിക്കാം?</b><p style="font-size:0.72rem; color:#5d4037; margin:6px 0 0 0;">മുകളിലെ ലിങ്കിൽ ക്ലിക്ക് ചെയ്ത് അതത് വെബ്സൈറ്റിൽ കയറി അപേക്ഷിക്കാം. സംശയത്തിന് തെന്നല പഞ്ചായത്ത് ഓഫീസിൽ ബന്ധപ്പെടുക: 0494-XXXXXXX</p></div>`;
+
+ }
+ else if(curTab==='alerts'){
+  h+=`<div class="card-title">📢 പൊതു അറിയിപ്പുകൾ <button onclick="addItem('alerts')" class="btn btn-green">+ അറിയിപ്പ്</button></div>`;
+  h+=stores.alerts.map(a=>`<div class="item" style="background:#fff8e1; border-color:#ffe082;"><div><b>📢 ${a.title}</b><p>${a.content}</p><p style="font-size:0.65rem; color:#f57f17;">${a.date||''}</p></div><div><button onclick="editItem('alerts','${a.id}')" class="btn btn-light">✏️</button><button onclick="delItem('alerts','${a.id}')" class="btn" style="background:#ffcdd2;">🗑️</button></div></div>`).join('');
+ }
+ else if(curTab==='emergency'){
+  h+=`<div class="card-title">🚨 അടിയന്തര നമ്പറുകൾ <button onclick="addItem('emergency')" class="btn btn-green">+ നമ്പർ</button></div>`;
+  h+=stores.emergency.map(e=>`<div class="item"><div><b>${e.name}</b><p>${e.cat}</p></div><a href="tel:${e.phone}" class="btn btn-gold" style="text-decoration:none;">📞 ${e.phone}</a><button onclick="delItem('emergency','${e.id}')" class="btn" style="background:#ffcdd2;">🗑️</button></div>`).join('');
  }
  else if(curTab==='shops'){
-  h+=`<div class="flex justify-between"><h2 class="font-bold">കടകൾ - Admin Only 🔒</h2><button onclick="addItem('shops')" class="bg-emerald-600 px-2 py-1 rounded text-xs">+ കട</button></div>`;
-  h+=stores.shops.map(s=>`<div class="bg-gray-800 mt-2 p-3 rounded flex justify-between"><div><b>${s.name}</b><p class="text-xs">${s.cat} • ${s.phone} • ${s.loc}</p></div><div class="flex gap-1"><button onclick="editItem('shops','${s.id}')" class="bg-blue-600 px-2 rounded">✏️</button><button onclick="delItem('shops','${s.id}')" class="bg-red-600 px-2 rounded">🗑️</button></div></div>`).join('');
+  h+=`<div class="card-title">🏪 കടകൾ 🔒 <button onclick="addItem('shops')" class="btn btn-green">+ കട</button></div>`;
+  h+=stores.shops.map(s=>`<div class="item"><div><b>${s.name}</b><p>${s.cat} • ${s.phone} • ${s.loc}</p></div><div><button onclick="editItem('shops','${s.id}')" class="btn btn-light">✏️</button><button onclick="delItem('shops','${s.id}')" class="btn" style="background:#ffcdd2;">🗑️</button></div></div>`).join('');
  }
- else if(curTab==='services'){ h+=`<div class="flex justify-between"><h2 class="font-bold">സേവനങ്ങൾ - Admin Only 🔒</h2><button onclick="addItem('services')" class="bg-emerald-600 px-2 py-1 rounded text-xs">+ സേവനം</button></div><div class="flex gap-1 overflow-x-auto mt-2 pb-1">${['എല്ലാം','ഇലക്ട്രീഷ്യൻ','പ്ലംബർ','പെയിന്റർ','കാർപെന്റർ','വെൽഡർ','AC / ഫ്രിഡ്ജ്'].map(c=>`<button onclick="filterService('${c}')" class="px-2 py-1 ${serviceFilter===c?'bg-emerald-600':'bg-gray-700'} rounded text-xs whitespace-nowrap">${c}</button>`).join('')}</div>`; h+=stores.services.filter(s=>serviceFilter==='എല്ലാം'||s.cat===serviceFilter).map(s=>`<div class="bg-gray-800 mt-2 p-3 rounded flex justify-between"><div><b>${s.name}</b><p class="text-xs">${s.cat} • ${s.phone}</p></div><div class="flex gap-1"><button onclick="editItem('services','${s.id}')" class="bg-blue-600 px-2 rounded">✏️</button><button onclick="delItem('services','${s.id}')" class="bg-red-600 px-2 rounded">🗑️</button></div></div>`).join(''); }
+ else if(curTab==='services'){
+  h+=`<div class="card-title">🔧 സേവനങ്ങൾ 🔒 <button onclick="addItem('services')" class="btn btn-green">+ സേവനം</button></div>`;
+  h+=`<div class="tabs" style="margin-top:0;">${['എല്ലാം','ഇലക്ട്രീഷ്യൻ','പ്ലംബർ','പെയിന്റർ','കാർപെന്റർ'].map(c=>`<button onclick="filterService('${c}')" class="tab ${serviceFilter===c?'active':''}">${c}</button>`).join('')}</div>`;
+  let list=stores.services.filter(s=>serviceFilter==='എല്ലാം'||s.cat===serviceFilter);
+  h+=list.map(s=>`<div class="item"><div><b>${s.name}</b><p>${s.cat} • ${s.phone}</p></div><div><button onclick="editItem('services','${s.id}')" class="btn btn-light">✏️</button><button onclick="delItem('services','${s.id}')" class="btn" style="background:#ffcdd2;">🗑️</button></div></div>`).join('');
+ }
  else if(curTab==='doctors'){
-  h+=`<div class="bg-emerald-700 p-3 rounded"><h2 class="font-bold">തിരൂരങ്ങാടി താലൂക്ക് ഹെഡ് ഹോസ്പിറ്റൽ - OP ഷെഡ്യൂൾ</h2><button onclick="window.open('https://ehealth.kerala.gov.in/','_blank')" class="bg-black mt-2 px-3 py-2 rounded w-full text-xs">eHealth Ticket - https://ehealth.kerala.gov.in/</button></div>`;
-  h+=`<div class="flex justify-between mt-2"><h3 class="font-bold">ഡോക്ടർമാർ - എല്ലാവർക്കും Edit ചെയ്യാം ✅</h3><button onclick="addItem('doctors')" class="bg-emerald-600 px-2 py-1 rounded text-xs">+ ഡോക്ടർ</button></div>`;
-  h+=`<div class="overflow-x-auto bg-gray-800 mt-2 rounded"><table class="w-full text-xs"><tr class="text-emerald-300"><th>പേര്</th><th>വിഭാഗം</th><th>ദിവസം</th><th>സമയം</th><th>Action</th></tr>${stores.doctors.map(d=>`<tr class="border-t border-gray-700"><td class="p-2">${d.name}</td><td>${d.dept}</td><td>${d.days}</td><td>${d.time}</td><td><button onclick="editItem('doctors','${d.id}')" class="bg-blue-600 px-1 rounded">✏️</button> <button onclick="delItem('doctors','${d.id}')" class="bg-red-600 px-1 rounded">🗑️</button></td></tr>`).join('')}</table></div>`;
+  h+=`<div class="card" style="background:linear-gradient(135deg, #0a5c36, #388e3c); color:white;"><b>തിരൂരങ്ങാടി താലൂക്ക് ഹോസ്പിറ്റൽ</b><button onclick="window.open('https://ehealth.kerala.gov.in/','_blank')" class="btn btn-gold" style="width:100%; margin-top:8px;">🎟️ eHealth Ticket</button></div>`;
+  h+=`<div class="card-title" style="margin-top:12px;">👨‍⚕️ ഡോക്ടർമാർ <button onclick="addItem('doctors')" class="btn btn-green">+ ഡോക്ടർ</button></div>`;
+  h+=`<div class="card" style="padding:0; overflow:hidden;"><table><tr><th>പേര്</th><th>വിഭാഗം</th><th>ദിവസം</th><th>സമയം</th><th></th></tr>${stores.doctors.map(d=>`<tr><td>${d.name}</td><td>${d.dept}</td><td>${d.days}</td><td>${d.time}</td><td><button onclick="editItem('doctors','${d.id}')" class="btn btn-light">✏️</button></td></tr>`).join('')}</table></div>`;
  }
  else {
-  let title={bus:'ബസ്',auto:'ഓട്ടോ',blood:'രക്തം',market:'ചന്ത'}[curTab];
-  h+=`<div class="flex justify-between"><h2 class="font-bold">${title} - എല്ലാവർക്കും Add ചെയ്യാം ✅</h2><button onclick="addItem('${curTab}')" class="bg-emerald-600 px-2 py-1 rounded text-xs">+ Add</button></div>`;
+  let title={bus:'🚌 ബസ്',auto:'🛺 ഓട്ടോ',blood:'🩸 രക്തം',market:'🧺 ചന്ത'}[curTab];
+  h+=`<div class="card-title">${title} <button onclick="addItem('${curTab}')" class="btn btn-green">+ Add</button></div>`;
   h+=stores[curTab].map(it=>{
-   let txt=JSON.stringify(it); 
-   let display=it.name||it.item||it.title||'Item';
-   return `<div class="bg-gray-800 mt-2 p-3 rounded flex justify-between"><div><b>${display}</b><p class="text-xs">${(it.phone||it.time||it.price||'')}</p></div><div class="flex gap-1"><button onclick="editItem('${curTab}','${it.id}')" class="bg-blue-600 px-2 rounded">✏️</button><button onclick="delItem('${curTab}','${it.id}')" class="bg-red-600 px-2 rounded">🗑️</button></div></div>`;
+   let disp=it.name||it.item||it.title||'Item';
+   let sub=it.phone||it.time||(it.price?'₹'+it.price:'')||'';
+   return `<div class="item"><div><b>${disp}</b><p>${sub}</p></div><div><button onclick="editItem('${curTab}','${it.id}')" class="btn btn-light">✏️</button><button onclick="delItem('${curTab}','${it.id}')" class="btn" style="background:#ffcdd2;">🗑️</button></div></div>`;
   }).join('');
  }
- h+='';
  document.getElementById('content').innerHTML=h;
 }
 
-function addItem(col){if((col==='shops'||col==='services') && !isAdmin){alert('Contact Admin 9744436943'); return;} editCol=col; editId=null; showForm(col,null);}
-function editItem(col,id){if((col==='shops'||col==='services') && !isAdmin){alert('Admin Only 9744436943'); return;} editCol=col; editId=id; let item=stores[col].find(x=>x.id===id); showForm(col,item);}
-function delItem(col,id){if((col==='shops'||col==='services') && !isAdmin){alert('Admin Only'); return;} if(!confirm('Delete? പഴയ മറ്റുള്ളവ നഷ്ടപ്പെടില്ല, ഇത് മാത്രം പോകും')) return; stores[col]=stores[col].filter(x=>x.id!==id); saveToFB(col,stores[col]);}
+function addItem(col){ if((col==='shops'||col==='services')&&!isAdmin){alert('Admin Only 9744436943');return;} editCol=col; editId=null; showForm(col,null); }
+function editItem(col,id){ if((col==='shops'||col==='services')&&!isAdmin){alert('Admin Only');return;} editCol=col; editId=id; showForm(col,stores[col].find(x=>x.id===id)); }
+function delItem(col,id){ if((col==='shops'||col==='services')&&!isAdmin){alert('Admin Only');return;} if(!confirm('Delete?'))return; stores[col]=stores[col].filter(x=>x.id!==id); saveToFB(col,stores[col]); }
 
 function showForm(col,item){
  let b=''; document.getElementById('mTitle').innerText=(item?'Edit ':'Add ')+col;
- if(col==='news'){ b=`<input id="f1" placeholder="Title" class="w-full p-2 rounded bg-gray-700 mb-2" value="${item?.title||''}"><textarea id="f2" placeholder="Content" class="w-full p-2 rounded bg-gray-700 mb-2">${item?.content||''}</textarea><input id="f3" placeholder="Category തെന്നല" class="w-full p-2 rounded bg-gray-700" value="${item?.cat||'തെന്നല'}">`; }
- else if(col==='doctors'){ b=`<input id="f1" placeholder="പേര്" class="w-full p-2 bg-gray-700 rounded mb-1" value="${item?.name||''}"><input id="f2" placeholder="വിഭാഗം" class="w-full p-2 bg-gray-700 rounded mb-1" value="${item?.dept||''}"><input id="f3" placeholder="ദിവസം തിങ്കൾ,ബുധൻ" class="w-full p-2 bg-gray-700 rounded mb-1" value="${item?.days||''}"><input id="f4" placeholder="സമയം 9AM-1PM" class="w-full p-2 bg-gray-700 rounded" value="${item?.time||''}">`; }
- else if(col==='services'){ b=`<input id="f1" placeholder="പേര്" class="w-full p-2 bg-gray-700 rounded mb-1" value="${item?.name||''}"><select id="f3" class="w-full p-2 bg-gray-700 rounded mb-1"><option value="ഇലക്ട്രീഷ്യൻ" ${item?.cat==='ഇലക്ട്രീഷ്യൻ'?'selected':''}>⚡ ഇലക്ട്രീഷ്യൻ</option><option value="പ്ലംബർ" ${item?.cat==='പ്ലംബർ'?'selected':''}>🚿 പ്ലംബർ</option><option value="പെയിന്റർ" ${item?.cat==='പെയിന്റർ'?'selected':''}>🎨 പെയിന്റർ</option><option value="കാർപെന്റർ" ${item?.cat==='കാർപെന്റർ'?'selected':''}>🪚 കാർപെന്റർ</option><option value="വെൽഡർ" ${item?.cat==='വെൽഡർ'?'selected':''}>🔧 വെൽഡർ</option><option value="AC / ഫ്രിഡ്ജ്">❄️ AC</option><option value="ടൈൽസ്">🧱 ടൈൽസ്</option><option value="ഡ്രൈവർ">🚗 ഡ്രൈവർ</option><option value="മറ്റ്">🔨 മറ്റ്</option></select><input id="f2" placeholder="Phone" class="w-full p-2 bg-gray-700 rounded" value="${item?.phone||''}">`; } else { b=`<input id="f1" placeholder="പേര് / Item" class="w-full p-2 bg-gray-700 rounded mb-1" value="${item?.name||item?.item||''}"><input id="f2" placeholder="Phone / Time / Price" class="w-full p-2 bg-gray-700 rounded mb-1" value="${item?.phone||item?.time||item?.price||''}"><input id="f3" placeholder="Category / Location" class="w-full p-2 bg-gray-700 rounded" value="${item?.cat||item?.loc||''}">`; }
- document.getElementById('mBody').innerHTML=b; document.getElementById('modal').classList.remove('hidden');
+ if(col==='news'){ let cc=item?.cat||'കേരളം'; b=`<input id="f1" placeholder="Title" class="form-input" value="${item?.title||''}"><textarea id="f2" placeholder="Content" class="form-input" style="height:80px;">${item?.content||''}</textarea><select id="f3" class="form-select"><option value="മലപ്പുറം" ${cc==='മലപ്പുറം'?'selected':''}>മലപ്പുറം</option><option value="കേരളം" ${cc==='കേരളം'?'selected':''}>കേരളം</option><option value="Asianet">Asianet</option><option value="MediaOne">MediaOne</option><option value="Reporter">Reporter</option></select>`; }
+ else if(col==='gallery'){ b=`<input id="f1" placeholder="ഫോട്ടോ Title (ഉദാ: തെന്നല പള്ളി)" class="form-input" value="${item?.title||''}"><input id="f2" placeholder="Image URL (https://...) അല്ലെങ്കിൽ Base64" class="form-input" value="${item?.url||''}"><p style="font-size:0.70rem; color:#689f38;">💡 ഫോട്ടോ Upload ചെയ്യാൻ: <a href="https://imgbb.com" target="_blank">imgbb.com</a> ൽ Upload ചെയ്ത് Link Copy ചെയ്ത് Paste ചെയ്യുക</p><select id="f3" class="form-select"><option value="സ്ഥലങ്ങൾ">സ്ഥലങ്ങൾ</option><option value="ആഘോഷം">ആഘോഷം</option><option value="ഉത്സവം">ഉത്സവം</option><option value="ആരാധനാലയം">ആരാധനാലയം</option><option value="പ്രകൃതി">പ്രകൃതി</option></select>`; }
+ else if(col==='alerts'){ b=`<input id="f1" placeholder="തലക്കെട്ട്" class="form-input" value="${item?.title||''}"><textarea id="f2" placeholder="വിവരം" class="form-input">${item?.content||''}</textarea><input id="f3" placeholder="തീയതി" class="form-input" value="${item?.date||''}">`; }
+ else if(col==='emergency'){ b=`<input id="f1" placeholder="പേര്" class="form-input" value="${item?.name||''}"><input id="f2" placeholder="Phone" class="form-input" value="${item?.phone||''}"><input id="f3" placeholder="വിഭാഗം" class="form-input" value="${item?.cat||''}">`; }
+ else if(col==='doctors'){ b=`<input id="f1" placeholder="പേര്" class="form-input" value="${item?.name||''}"><input id="f2" placeholder="വിഭാഗം" class="form-input" value="${item?.dept||''}"><input id="f3" placeholder="ദിവസം" class="form-input" value="${item?.days||''}"><input id="f4" placeholder="സമയം" class="form-input" value="${item?.time||''}">`; }
+ else if(col==='services'){ b=`<input id="f1" placeholder="പേര്" class="form-input" value="${item?.name||''}"><select id="f3" class="form-select"><option value="ഇലക്ട്രീഷ്യൻ" ${item?.cat==='ഇലക്ട്രീഷ്യൻ'?'selected':''}>⚡ ഇലക്ട്രീഷ്യൻ</option><option value="പ്ലംബർ" ${item?.cat==='പ്ലംബർ'?'selected':''}>🚿 പ്ലംബർ</option><option value="പെയിന്റർ" ${item?.cat==='പെയിന്റർ'?'selected':''}>🎨 പെയിന്റർ</option><option value="കാർപെന്റർ">🪚 കാർപെന്റർ</option><option value="വെൽഡർ">🔧 വെൽഡർ</option><option value="AC">❄️ AC</option></select><input id="f2" placeholder="Phone" class="form-input" value="${item?.phone||''}">`; }
+ else { b=`<input id="f1" placeholder="പേര് / Item" class="form-input" value="${item?.name||item?.item||''}"><input id="f2" placeholder="Phone / Price" class="form-input" value="${item?.phone||item?.price||item?.time||''}"><input id="f3" placeholder="Cat" class="form-input" value="${item?.cat||item?.loc||''}">`; }
+ document.getElementById('mBody').innerHTML=b; document.getElementById('modal').style.display='flex';
 }
-function closeModal(){document.getElementById('modal').classList.add('hidden');}
+function closeModal(){ document.getElementById('modal').style.display='none'; }
 function saveModal(){
- let col=editCol; let arr=stores[col];
- let f1=document.getElementById('f1')?.value||''; let f2=document.getElementById('f2')?.value||''; let f3=document.getElementById('f3')?.value||''; let f4=document.getElementById('f4')?.value||'';
- if(!f1){alert('Fill'); return;}
+ let col=editCol, arr=stores[col], f1=document.getElementById('f1')?.value||'', f2=document.getElementById('f2')?.value||'', f3=document.getElementById('f3')?.value||'', f4=document.getElementById('f4')?.value||'';
+ if(!f1){alert('Fill');return;}
  if(editId){
   let it=arr.find(x=>x.id===editId);
   if(col==='news'){it.title=f1; it.content=f2; it.cat=f3;}
+  else if(col==='gallery'){it.title=f1; it.url=f2; it.cat=f3;}
+  else if(col==='alerts'){it.title=f1; it.content=f2; it.date=f3;}
+  else if(col==='emergency'){it.name=f1; it.phone=f2; it.cat=f3;}
   else if(col==='doctors'){it.name=f1; it.dept=f2; it.days=f3; it.time=f4;}
   else {it.name=f1; it.phone=f2; it.cat=f3; if(col==='market'){it.item=f1; it.price=f2;}}
- } else {
+ }else{
   let id=Date.now().toString();
   if(col==='news') arr.push({id,title:f1,content:f2,cat:f3});
+  else if(col==='gallery') arr.push({id,title:f1,url:f2,cat:f3});
+  else if(col==='alerts') arr.push({id,title:f1,content:f2,date:f3});
+  else if(col==='emergency') arr.push({id,name:f1,phone:f2,cat:f3});
   else if(col==='doctors') arr.push({id,name:f1,dept:f2,days:f3,time:f4});
   else if(col==='shops') arr.push({id,name:f1,phone:f2,cat:f3,loc:f3});
   else arr.push({id,name:f1,phone:f2,cat:f3,item:f1,price:f2});
  }
  saveToFB(col,arr); closeModal();
 }
-updateAdminBtn(); renderTabs(); renderContent();
-</script></body></html>
+updateAdminBtn(); renderTabs(); renderCal(); renderContent(); setTimeout(renderCal,1000);
+</script>
+</body>
+</html>
