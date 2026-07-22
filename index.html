@@ -154,10 +154,27 @@
     gap: 8px;
     flex-wrap: wrap;
   }
-  .item-box.pending {
-    border-color: #eab308;
-    background-color: rgba(234, 179, 8, 0.1);
+  .govt-card {
+    background: rgba(2, 44, 34, 0.9);
+    margin-top: 8px;
+    padding: 10px;
+    border-radius: 8px;
+    border-left: 4px solid #eab308;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
   }
+  .govt-card a {
+    color: #facc15;
+    text-decoration: none;
+    font-weight: bold;
+    background: #064e3b;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+  }
+  .govt-card a:hover { background: #047857; }
   .marq-container {
     background-color: #022c22;
     margin-top: 8px;
@@ -212,13 +229,12 @@
   th, td { padding: 8px; border-top: 1px solid #047857; }
   th { color: #facc15; }
   .badge-admin { background-color: #dc2626; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.6rem; margin-left: 4px; }
-  .badge-pending { background-color: #eab308; color: #000; padding: 2px 6px; border-radius: 4px; font-size: 0.6rem; margin-left: 4px; }
 </style>
 </head>
 <body>
 
 <div class="container">
-  <!-- Green & Gold Header -->
+  <!-- Header -->
   <div class="header">
     <div>
       <h1>തെന്നല ഗ്രാമം 🔴 AUTO LIVE</h1>
@@ -232,23 +248,23 @@
     </div>
   </div>
 
-  <!-- Calendar Box -->
+  <!-- Calendar -->
   <div id="cal" class="cal-box"></div>
 
-  <!-- Navigation Tabs -->
+  <!-- Tabs -->
   <div class="tabs-container" id="tabs"></div>
 
-  <!-- Main Dynamic Content -->
+  <!-- Content -->
   <div id="content" style="margin-top: 12px;"></div>
 </div>
 
-<!-- Modal Popup -->
+<!-- Modal -->
 <div id="modal" class="modal-bg">
   <div class="modal-content">
     <h3 id="mTitle" style="font-weight: bold; font-size: 1.125rem; margin-bottom: 12px; color: #facc15;"></h3>
     <div id="mBody"></div>
     <div style="display: flex; gap: 8px; margin-top: 16px;">
-      <button onclick="saveModal()" class="btn-yellow" style="width: 100%; padding: 10px;">💾 Save LIVE</button>
+      <button onclick="saveModal()" class="btn-yellow" style="width: 100%; padding: 10px;">💾 Save</button>
       <button onclick="closeModal()" style="background-color: #374151; color: white; padding: 10px; border-radius: 6px; font-weight: bold; border: none; cursor: pointer; width: 100%;">❌ Close</button>
     </div>
   </div>
@@ -270,14 +286,14 @@ try {
   let newsFilter = 'എല്ലാം';
   let serviceFilter = 'എല്ലാം';
   
-  // ---------- XSS സുരക്ഷക്കായി Sanitize ഫംഗ്ഷൻ ----------
+  // ---------- Sanitize ----------
   function sanitize(str) {
     if (!str) return '';
     return String(str).replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
   
   // ---------- Data Store ----------
-  let stores = {news:[], shops:[], services:[], doctors:[], bus:[], auto:[], blood:[], market:[], emergency:[], alerts:[], pending_news:[]};
+  let stores = {news:[], shops:[], services:[], doctors:[], bus:[], auto:[], blood:[], market:[], emergency:[], alerts:[]};
   
   const demo = {
     news: [
@@ -299,11 +315,10 @@ try {
     ],
     alerts: [
       {id:'al1', title:'പ്രധാന അറിയിപ്പ്', content:'നാളെ ഗ്രാമപഞ്ചായത്ത് ഓഫീസിൽ വെച്ച് സൗജന്യ മെഡിക്കൽ ക്യാമ്പ് നടക്കുന്നു.', date:'2026-07-22'}
-    ],
-    pending_news: []
+    ]
   };
   
-  // ---------- Admin Functions ----------
+  // ---------- Admin ----------
   function adminToggle(){
     if(isAdmin){
       localStorage.removeItem('thennala_admin');
@@ -362,26 +377,25 @@ try {
   // ---------- Tabs ----------
   const tabList=[
     ['home','ഹോം'],
-    ['news','വാർത്ത'],
-    ['pending_news','⏳ Pending'],
-    ['alerts','അറിയിപ്പുകൾ'],
-    ['emergency','അടിയന്തര നമ്പറുകൾ'],
+    ['news','📰 വാർത്ത'],
+    ['govt_services','🏛️ സർക്കാർ'],
+    ['alerts','📢 അറിയിപ്പുകൾ'],
+    ['emergency','🚨 അടിയന്തരം'],
     ['earn','💰 വരുമാനം'],
-    ['shops','കടകൾ'],
-    ['services','സേവനം'],
-    ['market','ചന്ത'],
-    ['blood','രക്തം'],
-    ['bus','ബസ്'],
-    ['auto','ഓട്ടോ'],
-    ['doctors','ആശുപത്രി']
+    ['shops','🛒 കടകൾ'],
+    ['services','🔧 സേവനം'],
+    ['market','🍅 ചന്ത'],
+    ['blood','🩸 രക്തം'],
+    ['bus','🚌 ബസ്'],
+    ['auto','🛺 ഓട്ടോ'],
+    ['doctors','🏥 ആശുപത്രി']
   ];
   
   function renderTabs(){
     try {
-      console.log('🎨 Rendering tabs...');
       document.getElementById('tabs').innerHTML=tabList.map(t=>`<button onclick="openTab('${t[0]}')" class="tab-btn ${curTab===t[0]?'active':''}">${t[1]}</button>`).join('');
     } catch(e) {
-      console.error('❌ renderTabs error:', e);
+      console.error('renderTabs error:', e);
     }
   }
   
@@ -391,7 +405,7 @@ try {
     renderContent();
   }
   
-  // ---------- Auto News (Fixed with CORS Proxy) ----------
+  // ---------- Auto News (CORS Proxy) ----------
   async function fetchAutoNews() {
     try {
       console.log('🔄 Fetching auto news...');
@@ -416,8 +430,6 @@ try {
             if (index > 4) return;
             const title = item.querySelector('title')?.textContent || '';
             const description = item.querySelector('description')?.textContent || '';
-            const pubDate = item.querySelector('pubDate')?.textContent || '';
-            
             if (!title.trim()) return;
             
             let cat = 'കേരളം';
@@ -431,7 +443,7 @@ try {
               title: title.substring(0, 120),
               content: description.replace(/<[^>]*>/g, '').substring(0, 150) + '...',
               cat: cat,
-              date: pubDate
+              date: new Date().toISOString()
             });
           });
         } catch (err) {
@@ -444,9 +456,10 @@ try {
         let uniqueNewItems = allNewItems.filter(n => !existingTitles.includes(n.title));
         
         if (uniqueNewItems.length > 0) {
-          stores.news = [...uniqueNewItems, ...stores.news].slice(0, 40);
+          // Keep only latest 10 news
+          stores.news = [...uniqueNewItems, ...stores.news].slice(0, 10);
           saveToFB('news', stores.news);
-          console.log(`✅ ${uniqueNewItems.length} new items added.`);
+          console.log(`✅ ${uniqueNewItems.length} new items added. Total: ${stores.news.length}`);
           if (curTab === 'home' || curTab === 'news') renderContent();
         } else {
           console.log('ℹ️ No new unique news.');
@@ -463,7 +476,7 @@ try {
     localStorage.setItem('autoNews', autoEnabled ? 'on' : 'off');
     let b=document.getElementById('autoBtn'); 
     if(b) b.innerText = autoEnabled ? '🔴 AUTO LIVE ON' : '⚪ AUTO LIVE OFF';
-    alert(autoEnabled ? '✅ ഓട്ടോ ലൈവ് വാർത്തകൾ ഓൺ ചെയ്തു!' : '⚪ ഓട്ടോ ലൈവ് ഓഫാക്കി.');
+    alert(autoEnabled ? '✅ ഓട്ടോ ലൈവ് ഓൺ' : '⚪ ഓട്ടോ ലൈവ് ഓഫ്');
   }
   
   // ---------- Firebase Listeners ----------
@@ -475,8 +488,7 @@ try {
           stores[col]=demo[col] || [];
           if(stores[col].length > 0) saveToFB(col,stores[col]);
         }
-        // Render if current tab matches
-        if(curTab===col || (curTab==='home' && col==='news') || (curTab==='home' && col==='emergency') || curTab==='pending_news') {
+        if(curTab===col || (curTab==='home' && col==='news') || (curTab==='home' && col==='emergency')) {
           renderContent();
         }
       } catch(e) {
@@ -486,47 +498,10 @@ try {
   });
   
   // ---------- Filter Functions ----------
-  function filterService(c){ 
-    serviceFilter=c; 
-    renderContent(); 
-  }
+  function filterService(c){ serviceFilter=c; renderContent(); }
+  function filterNews(c){ newsFilter=c; renderContent(); }
   
-  function filterNews(c){
-    newsFilter=c;
-    renderContent();
-  }
-  
-  // ---------- Pending Approve/Reject ----------
-  function approveNews(id){
-    if(!isAdmin) return alert('Admin മാത്രം');
-    let pendingItem = stores.pending_news.find(n => n.id === id);
-    if(!pendingItem) return;
-    
-    let newNews = {
-      id: 'approved_' + Date.now(),
-      title: pendingItem.title,
-      content: pendingItem.content,
-      cat: pendingItem.cat || 'കേരളം'
-    };
-    stores.news = [newNews, ...stores.news];
-    saveToFB('news', stores.news);
-    
-    stores.pending_news = stores.pending_news.filter(n => n.id !== id);
-    saveToFB('pending_news', stores.pending_news);
-    alert('✅ വാർത്ത അംഗീകരിച്ചു! LIVE ആയി.');
-    renderContent();
-  }
-  
-  function rejectNews(id){
-    if(!isAdmin) return alert('Admin മാത്രം');
-    if(!confirm('ഈ വാർത്ത നിരസിക്കണോ?')) return;
-    stores.pending_news = stores.pending_news.filter(n => n.id !== id);
-    saveToFB('pending_news', stores.pending_news);
-    alert('❌ വാർത്ത നിരസിച്ചു.');
-    renderContent();
-  }
-  
-  // ---------- Add/Edit/Delete Logic ----------
+  // ---------- Add/Edit/Delete (Everyone can edit news) ----------
   function addItem(col){
     if((col==='shops'||col==='services') && !isAdmin){
       alert('Contact Admin 9744436943'); 
@@ -542,10 +517,6 @@ try {
       alert('Admin Only 9744436943'); 
       return;
     }
-    if(col==='news' && !isAdmin) {
-      alert('📝 പൊതുജനങ്ങൾക്ക് വാർത്ത എഡിറ്റ് ചെയ്യാൻ കഴിയില്ല. പുതിയതായി Add ചെയ്യുക.');
-      return;
-    }
     editCol=col; 
     editId=id; 
     let item=stores[col].find(x=>x.id===id); 
@@ -558,13 +529,10 @@ try {
       alert('Admin Only'); 
       return;
     }
-    if(col==='news' && !isAdmin) {
-      alert('Admin ന് മാത്രമേ വാർത്ത ഡിലീറ്റ് ചെയ്യാൻ കഴിയൂ.');
-      return;
-    }
     if(!confirm('Delete ചെയ്യണോ?')) return; 
     stores[col]=stores[col].filter(x=>x.id!==id); 
     saveToFB(col,stores[col]);
+    renderContent();
   }
   
   function showForm(col,item){
@@ -574,15 +542,14 @@ try {
     if(col==='news'){ 
       let currentCat = item?.cat || 'കേരളം';
       b=`<input id="f1" placeholder="Title" class="form-input" value="${sanitize(item?.title||'')}"><textarea id="f2" placeholder="Content" class="form-input" style="height:90px;">${sanitize(item?.content||'')}</textarea><select id="f3" class="form-select"><option value="മലപ്പുറം" ${currentCat==='മലപ്പുറം'?'selected':''}>മലപ്പുറം</option><option value="കേരളം" ${currentCat==='കേരളം'?'selected':''}>കേരളം</option></select>`; 
-      if(!isAdmin) b += `<p style="font-size:0.7rem; color:#facc15;">📢 ശ്രദ്ധിക്കുക: പൊതുജനങ്ങൾ ചേർക്കുന്ന വാർത്തകൾ അംഗീകാരത്തിനായി 'Pending' ലേക്ക് പോകും.</p>`;
     } else if(col==='alerts'){
-      b=`<input id="f1" placeholder="അറിയിപ്പിന്റെ തലക്കെട്ട്" class="form-input" value="${sanitize(item?.title||'')}"><textarea id="f2" placeholder="വിവരങ്ങൾ..." class="form-input" style="height:80px;">${sanitize(item?.content||'')}</textarea><input id="f3" placeholder="തീയതി (ഉദാ: 2026-07-22)" class="form-input" value="${sanitize(item?.date||'')}">`;
+      b=`<input id="f1" placeholder="തലക്കെട്ട്" class="form-input" value="${sanitize(item?.title||'')}"><textarea id="f2" placeholder="വിവരങ്ങൾ" class="form-input" style="height:80px;">${sanitize(item?.content||'')}</textarea><input id="f3" placeholder="തീയതി (2026-07-22)" class="form-input" value="${sanitize(item?.date||'')}">`;
     } else if(col==='emergency'){
-      b=`<input id="f1" placeholder="സ്ഥാപനത്തിന്റെ/വ്യക്തിയുടെ പേര്" class="form-input" value="${sanitize(item?.name||'')}"><input id="f2" placeholder="ഫോൺ നമ്പർ" class="form-input" value="${sanitize(item?.phone||'')}"><input id="f3" placeholder="വിഭാഗം (പോലീസ്/ആശുപത്രി മുതലായവ)" class="form-input" value="${sanitize(item?.cat||'')}">`;
+      b=`<input id="f1" placeholder="പേര്" class="form-input" value="${sanitize(item?.name||'')}"><input id="f2" placeholder="ഫോൺ" class="form-input" value="${sanitize(item?.phone||'')}"><input id="f3" placeholder="വിഭാഗം" class="form-input" value="${sanitize(item?.cat||'')}">`;
     } else if(col==='doctors'){ 
-      b=`<input id="f1" placeholder="പേര്" class="form-input" value="${sanitize(item?.name||'')}"><input id="f2" placeholder="വിഭാഗം" class="form-input" value="${sanitize(item?.dept||'')}"><input id="f3" placeholder="ദിവസം തിങ്കൾ,ബുധൻ" class="form-input" value="${sanitize(item?.days||'')}"><input id="f4" placeholder="സമയം 9AM-1PM" class="form-input" value="${sanitize(item?.time||'')}">`; 
+      b=`<input id="f1" placeholder="പേര്" class="form-input" value="${sanitize(item?.name||'')}"><input id="f2" placeholder="വിഭാഗം" class="form-input" value="${sanitize(item?.dept||'')}"><input id="f3" placeholder="ദിവസം" class="form-input" value="${sanitize(item?.days||'')}"><input id="f4" placeholder="സമയം" class="form-input" value="${sanitize(item?.time||'')}">`; 
     } else { 
-      b=`<input id="f1" placeholder="പേര് / Item" class="form-input" value="${sanitize(item?.name||item?.item||'')}"><input id="f2" placeholder="Phone / Time / Price" class="form-input" value="${sanitize(item?.phone||item?.time||item?.price||'')}"><input id="f3" placeholder="Category / Location" class="form-input" value="${sanitize(item?.cat||item?.loc||'')}">`; 
+      b=`<input id="f1" placeholder="പേര് / Item" class="form-input" value="${sanitize(item?.name||item?.item||'')}"><input id="f2" placeholder="Phone / Time / Price" class="form-input" value="${sanitize(item?.phone||item?.time||item?.price||'')}"><input id="f3" placeholder="Category" class="form-input" value="${sanitize(item?.cat||item?.loc||'')}">`; 
     }
     document.getElementById('mBody').innerHTML=b; 
     document.getElementById('modal').style.display='flex';
@@ -612,142 +579,118 @@ try {
       saveToFB(col,arr);
     } else {
       let id=Date.now().toString();
-      
       if(col==='news'){
-        if(isAdmin){
-          arr.push({id:'live_'+Date.now(), title:f1, content:f2, cat:f3});
-          saveToFB('news', arr);
-        } else {
-          let pendingArr = stores.pending_news || [];
-          pendingArr.push({
-            id: 'pending_' + Date.now(),
-            title: f1,
-            content: f2,
-            cat: f3 || 'കേരളം',
-            submittedBy: 'പൊതുജനം',
-            timestamp: new Date().toLocaleString('en-GB')
-          });
-          saveToFB('pending_news', pendingArr);
-          alert('✅ നന്ദി! നിങ്ങളുടെ വാർത്ത അഡ്മിന്റെ അംഗീകാരത്തിനായി അയച്ചിരിക്കുന്നു.');
-          closeModal();
-          renderContent();
-          return;
-        }
-      } 
-      else if(col==='alerts') arr.push({id,title:f1,content:f2,date:f3});
+        arr.push({id:'user_'+Date.now(), title:f1, content:f2, cat:f3});
+        // Keep only latest 10
+        if(arr.length > 10) arr = arr.slice(0, 10);
+        saveToFB('news', arr);
+      } else if(col==='alerts') arr.push({id,title:f1,content:f2,date:f3});
       else if(col==='emergency') arr.push({id,name:f1,phone:f2,cat:f3});
       else if(col==='doctors') arr.push({id,name:f1,dept:f2,days:f3,time:f4});
       else if(col==='shops') arr.push({id,name:f1,phone:f2,cat:f3,loc:f3});
       else arr.push({id,name:f1,phone:f2,cat:f3,item:f1,price:f2});
       
       if(col !== 'news') saveToFB(col,arr);
-      else if(isAdmin) saveToFB('news', arr);
     }
     closeModal();
     renderContent();
   }
   
-  // ---------- Render Content (Main UI) ----------
+  // ---------- Render Content ----------
   function renderContent(){
     try {
-      console.log('🎨 Rendering content for tab:', curTab);
+      console.log('🎨 Rendering:', curTab);
       let h='';
       
+      // ----- HOME -----
       if(curTab==='home'){
-        h+=`<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"><div class="card" style="margin-top:0;"><p style="font-size:0.75rem; color:#a7f3d0; margin:0;">കാലാവസ്ഥ (തെന്നല)</p><p style="font-weight:bold; font-size:0.875rem; color:#facc15; margin:4px 0 0 0;">31°C • മിതമായ മഴ സാധ്യത</p></div><div class="card" style="margin-top:0;"><p style="font-size:0.75rem; color:#a7f3d0; margin:0;">രക്തദാതാക്കൾ</p><p style="font-weight:bold; font-size:0.875rem; color:#facc15; margin:4px 0 0 0;">${stores.blood.length} പേർ ലഭ്യമാണ്</p></div></div>`;
-        
+        h+=`<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"><div class="card" style="margin-top:0;"><p style="font-size:0.75rem; color:#a7f3d0; margin:0;">കാലാവസ്ഥ</p><p style="font-weight:bold; font-size:0.875rem; color:#facc15; margin:4px 0 0 0;">31°C • മിതമായ മഴ</p></div><div class="card" style="margin-top:0;"><p style="font-size:0.75rem; color:#a7f3d0; margin:0;">രക്തദാതാക്കൾ</p><p style="font-weight:bold; font-size:0.875rem; color:#facc15; margin:4px 0 0 0;">${stores.blood.length} പേർ</p></div></div>`;
         let statusText = localStorage.getItem('autoNews') === 'off' ? '⚪ Auto Off' : '🟢 Auto On';
         h+=`<div style="font-size:0.7rem; color:#fcd34d; background:#064e3b; padding:6px; border-radius:6px; margin-top:8px; text-align:center;">📡 Sync: ${new Date().toLocaleTimeString()} | ${statusText}</div>`;
-        
         h+=`<div class="marq-container"><div class="marq">${stores.news.map(n => sanitize(n.title)).join(' • ')}</div></div>`;
-        
-        h+=`<div class="card"><div class="card-title">🚨 പ്രധാന അടിയന്തര നമ്പറുകൾ</div>` + stores.emergency.slice(0,2).map(e=>`<div class="item-box" style="margin-top:4px;"><div><b style="font-size:0.75rem; color:#fef08a;">${sanitize(e.name)}</b></div><a href="tel:${e.phone}" class="btn-yellow" style="text-decoration:none; padding:4px 8px;">📞 ${e.phone}</a></div>`).join('') + `</div>`;
-        
-        h+=`<div class="card"><div class="card-title">🔴 ലൈവ് വാർത്തകൾ</div>` + stores.news.slice(0,4).map(n=>`<div class="item-box"><div><b style="font-size:0.75rem; color:#fef08a;">${sanitize(n.title)}</b><p style="font-size:0.75rem; color:#a7f3d0; margin:4px 0 0 0;">${sanitize(n.content)} - <span style="color:#facc15;">[${n.cat || 'കേരളം'}]</span></p></div><div style="display:flex; gap:4px; flex-shrink:0; margin-left:8px;">${isAdmin ? `<button onclick="editItem('news','${n.id}')" class="btn-yellow" style="padding:4px 8px;">✏️</button><button onclick="delItem('news','${n.id}')" style="background-color:#b91c1c; color:white; padding:4px 8px; border-radius:4px; border:none; font-size:0.75rem; font-weight:bold; cursor:pointer;">🗑️</button>` : ''}</div></div>`).join('') + `</div>`;
-        
-        h+=`<div style="background:linear-gradient(to right, #ca8a04, #eab308); color:#000; margin-top:8px; padding:12px; border-radius:8px; font-weight:bold; box-shadow:0 4px 6px -1px rgba(0,0,0,0.1);"><div style="font-size:0.875rem;">eHealth Kerala - തിരൂരങ്ങാടി താലൂക്ക് ഹെഡ് ഹോസ്പിറ്റൽ</div><button onclick="window.open('https://ehealth.kerala.gov.in/','_blank')" style="background-color:#000; color:#facc15; margin-top:8px; padding:8px; border-radius:6px; font-size:0.75rem; width:100%; border:none; cursor:pointer; font-weight:bold;">🎟️ Online OP Ticket എടുക്കുക</button></div>`;
+        h+=`<div class="card"><div class="card-title">🚨 അടിയന്തരം</div>` + stores.emergency.slice(0,2).map(e=>`<div class="item-box" style="margin-top:4px;"><div><b style="font-size:0.75rem; color:#fef08a;">${sanitize(e.name)}</b></div><a href="tel:${e.phone}" class="btn-yellow" style="text-decoration:none; padding:4px 8px;">📞 ${e.phone}</a></div>`).join('') + `</div>`;
+        h+=`<div class="card"><div class="card-title">🔴 ലൈവ് വാർത്തകൾ</div>` + stores.news.slice(0,4).map(n=>`<div class="item-box"><div><b style="font-size:0.75rem; color:#fef08a;">${sanitize(n.title)}</b><p style="font-size:0.75rem; color:#a7f3d0; margin:4px 0 0 0;">${sanitize(n.content)} - <span style="color:#facc15;">[${n.cat || 'കേരളം'}]</span></p></div><div style="display:flex; gap:4px;"><button onclick="editItem('news','${n.id}')" class="btn-yellow" style="padding:4px 8px;">✏️</button><button onclick="delItem('news','${n.id}')" style="background-color:#b91c1c; color:white; padding:4px 8px; border-radius:4px; border:none; cursor:pointer;">🗑️</button></div></div>`).join('') + `</div>`;
+        h+=`<div style="background:linear-gradient(to right, #ca8a04, #eab308); color:#000; margin-top:8px; padding:12px; border-radius:8px; font-weight:bold;"><div style="font-size:0.875rem;">eHealth Kerala - തിരൂരങ്ങാടി താലൂക്ക് ഹെഡ് ഹോസ്പിറ്റൽ</div><button onclick="window.open('https://ehealth.kerala.gov.in/','_blank')" style="background-color:#000; color:#facc15; margin-top:8px; padding:8px; border-radius:6px; font-size:0.75rem; width:100%; border:none; cursor:pointer; font-weight:bold;">🎟️ Online OP Ticket</button></div>`;
       }
       
+      // ----- NEWS (Everyone can edit) -----
       else if(curTab==='news'){
-        h+=`<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap;"><h2 class="card-title" style="margin:0;">വാർത്തകൾ</h2><button onclick="addItem('news')" class="btn-yellow">+ പുതിയ വാർത്ത</button></div>`;
+        h+=`<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap;"><h2 class="card-title" style="margin:0;">📰 വാർത്തകൾ (എല്ലാവർക്കും Edit ചെയ്യാം)</h2><button onclick="addItem('news')" class="btn-yellow">+ പുതിയത്</button></div>`;
         h+=`<div style="display:flex; gap:4px; margin-bottom:8px; flex-wrap:wrap;">${['എല്ലാം','മലപ്പുറം','കേരളം'].map(c=>`<button onclick="filterNews('${c}')" class="tab-btn ${newsFilter===c?'active':''}">${c}</button>`).join('')}</div>`;
+        h+=`<p style="font-size:0.7rem; color:#a7f3d0; margin-bottom:8px;">📌 ഏറ്റവും പുതിയ 10 വാർത്തകൾ മാത്രം സൂക്ഷിക്കും. പഴയവ ഓട്ടോ ഡിലീറ്റ് ആകും.</p>`;
         let filteredNews = stores.news.filter(n => newsFilter==='എല്ലാം' || (n.cat && n.cat.trim() === newsFilter));
-        h+=filteredNews.map(n=>`<div class="item-box"><div><b style="font-size:0.875rem; color:#fef08a;">${sanitize(n.title)}</b><p style="font-size:0.75rem; color:#a7f3d0; margin:4px 0 0 0;">${sanitize(n.content)} - <span style="color:#facc15; font-weight:bold;">[${n.cat || 'കേരളം'}]</span></p></div><div style="display:flex; gap:4px; flex-shrink:0; margin-left:8px;">${isAdmin ? `<button onclick="editItem('news','${n.id}')" class="btn-yellow" style="padding:4px 8px;">✏️ Edit</button><button onclick="delItem('news','${n.id}')" style="background-color:#b91c1c; color:white; padding:4px 8px; border-radius:4px; border:none; font-size:0.75rem; font-weight:bold; cursor:pointer;">🗑️</button>` : ''}</div></div>`).join('');
+        h+=filteredNews.map(n=>`<div class="item-box"><div><b style="font-size:0.875rem; color:#fef08a;">${sanitize(n.title)}</b><p style="font-size:0.75rem; color:#a7f3d0; margin:4px 0 0 0;">${sanitize(n.content)} - <span style="color:#facc15;">[${n.cat || 'കേരളം'}]</span></p></div><div style="display:flex; gap:4px;"><button onclick="editItem('news','${n.id}')" class="btn-yellow" style="padding:4px 8px;">✏️</button><button onclick="delItem('news','${n.id}')" style="background-color:#b91c1c; color:white; padding:4px 8px; border-radius:4px; border:none; cursor:pointer;">🗑️</button></div></div>`).join('');
       }
       
-      else if(curTab==='pending_news'){
-        if(!isAdmin){
-          h = `<div class="card"><p style="color:#f87171;">⛔ അഡ്മിൻ മാത്രം. Contact 9744436943</p></div>`;
-        } else {
-          h += `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;"><h2 class="card-title" style="margin:0;">⏳ അംഗീകാരത്തിനായി കാത്തിരിക്കുന്ന വാർത്തകൾ</h2></div>`;
-          if(stores.pending_news.length === 0){
-            h += `<p style="color:#a7f3d0;">✅ പുതിയ അപേക്ഷകൾ ഒന്നുമില്ല.</p>`;
-          } else {
-            stores.pending_news.forEach(n => {
-              h += `<div class="item-box pending">
-                <div>
-                  <b style="font-size:0.875rem; color:#fef08a;">📝 ${sanitize(n.title)}</b>
-                  <p style="font-size:0.75rem; color:#a7f3d0; margin:4px 0 0 0;">${sanitize(n.content)} - <span style="color:#f87171;">[Pending: ${n.cat || 'കേരളം'}]</span></p>
-                  <p style="font-size:0.6rem; color:#9ca3af;">Submitted by: ${sanitize(n.submittedBy || 'Anonymous')} at ${n.timestamp || ''}</p>
-                </div>
-                <div style="display:flex; gap:4px; flex-shrink:0; margin-left:8px; flex-wrap:wrap;">
-                  <button onclick="approveNews('${n.id}')" style="background-color:#22c55e; color:#000; padding:6px 12px; border-radius:4px; border:none; font-weight:bold; cursor:pointer;">✅ Approve</button>
-                  <button onclick="rejectNews('${n.id}')" style="background-color:#ef4444; color:white; padding:6px 12px; border-radius:4px; border:none; font-weight:bold; cursor:pointer;">❌ Reject</button>
-                </div>
-              </div>`;
-            });
-          }
-        }
+      // ----- GOVERNMENT SERVICES -----
+      else if(curTab==='govt_services'){
+        const govtServices = [
+          {name:'eHealth Kerala - OP Ticket', url:'https://ehealth.kerala.gov.in/', desc:'ഓൺലൈൻ ആശുപത്രി ടിക്കറ്റ്'},
+          {name:'UMANG - യൂണിഫൈഡ് മൊബൈൽ ആപ്പ്', url:'https://web.umang.gov.in/', desc:'സർക്കാർ സേവനങ്ങൾ ഒരിടത്ത്'},
+          {name:'Digilocker - ഡിജിലോക്കർ', url:'https://www.digilocker.gov.in/', desc:'പ്രധാന രേഖകൾ ഡിജിറ്റലായി'},
+          {name:'Akshaya - അക്ഷയ കേന്ദ്രങ്ങൾ', url:'https://akshaya.kerala.gov.in/', desc:'ഇ-സാക്ഷരത പദ്ധതി'},
+          {name:'Kerala Govt e-District', url:'https://edistrict.kerala.gov.in/', desc:'ജില്ലാ ഭരണ സേവനങ്ങൾ'},
+          {name:'ഓൺലൈൻ റേഷൻ', url:'https://civilsupplieskerala.gov.in/', desc:'ഭക്ഷ്യ സുരക്ഷ പോർട്ടൽ'},
+          {name:'Kerala Social Security Pension', url:'https://sspension.kerala.gov.in/', desc:'സാമൂഹിക സുരക്ഷ പെൻഷൻ'},
+          {name:'പൊതുവിദ്യാഭ്യാസ പോർട്ടൽ', url:'https://education.kerala.gov.in/', desc:'വിദ്യാഭ്യാസ വകുപ്പ്'},
+          {name:'Kerala Water Authority', url:'https://kwa.kerala.gov.in/', desc:'വെള്ളം, കുടിവെള്ളം'},
+          {name:'KSEB - വൈദ്യുതി', url:'https://www.kseb.in/', desc:'ഓൺലൈൻ ബിൽ അടക്കാം'},
+          {name:'സഹായ - ഹെൽപ്പ് ലൈൻ', url:'https://www.kerala.gov.in/', desc:'സർക്കാർ പോർട്ടൽ'},
+          {name:'സ്വയം തൊഴിൽ - ഉദ്യോഗം', url:'https://www.kerala.gov.in/', desc:'തൊഴിൽ വകുപ്പ്'},
+        ];
+        h+=`<div class="card"><div class="card-title">🏛️ പ്രധാന സർക്കാർ സേവനങ്ങൾ</div><p style="font-size:0.75rem; color:#a7f3d0;">ഇവിടെ ക്ലിക്ക് ചെയ്ത് നേരിട്ട് സേവനം ഉപയോഗിക്കാം.</p>`;
+        govtServices.forEach(s => {
+          h+=`<div class="govt-card"><div><b style="color:#fef08a;">${sanitize(s.name)}</b><p style="font-size:0.7rem; color:#a7f3d0; margin:2px 0 0 0;">${sanitize(s.desc)}</p></div><a href="${s.url}" target="_blank">🔗 Open</a></div>`;
+        });
+        h+=`</div>`;
       }
       
+      // ----- EARN -----
       else if(curTab==='earn'){
-        h+=`<div class="card"><div class="card-title">💰 ഓൺലൈൻ വരുമാന മാർഗ്ഗങ്ങൾ (Affiliate)</div>
-          <p style="font-size:0.75rem; color:#a7f3d0;">ഈ ലിങ്കുകൾ വഴി വരുന്ന വിൽപ്പനകളിൽ നിന്ന് കമ്മീഷൻ നേടാം.</p>
-          <div class="item-box"><div><b style="color:#fef08a;">Hostinger</b><p style="font-size:0.75rem;">വെബ് ഹോസ്റ്റിംഗ് - 40% വരെ കമ്മീഷൻ</p></div><a href="https://hostinger.in/?ref=your_id" target="_blank" class="btn-yellow" style="text-decoration:none;">🚀 Join</a></div>
-          <div class="item-box"><div><b style="color:#fef08a;">CoinDCX</b><p style="font-size:0.75rem;">ക്രിപ്റ്റോ ട്രേഡിംഗ് - 50% കമ്മീഷൻ</p></div><a href="https://coindcx.com/signup?ref=your_id" target="_blank" class="btn-yellow" style="text-decoration:none;">💰 Join</a></div>
-          <div class="item-box"><div><b style="color:#fef08a;">GrabCash</b><p style="font-size:0.75rem;">മൾട്ടി ബ്രാൻഡ് - 20% വരെ കമ്മീഷൻ</p></div><a href="https://grabcash.com/?ref=your_id" target="_blank" class="btn-yellow" style="text-decoration:none;">🛍️ Join</a></div>
-          <div class="item-box"><div><b style="color:#fef08a;">NordVPN</b><p style="font-size:0.75rem;">VPN സേവനം - 30% ആവർത്തിച്ചുള്ള കമ്മീഷൻ</p></div><a href="https://nordvpn.com/?ref=your_id" target="_blank" class="btn-yellow" style="text-decoration:none;">🔒 Join</a></div>
+        h+=`<div class="card"><div class="card-title">💰 വരുമാന മാർഗ്ഗങ്ങൾ</div>
+          <div class="item-box"><div><b>Hostinger</b><p style="font-size:0.75rem;">40% കമ്മീഷൻ</p></div><a href="https://hostinger.in/?ref=your_id" target="_blank" class="btn-yellow">🚀 Join</a></div>
+          <div class="item-box"><div><b>CoinDCX</b><p style="font-size:0.75rem;">50% കമ്മീഷൻ</p></div><a href="https://coindcx.com/signup?ref=your_id" target="_blank" class="btn-yellow">💰 Join</a></div>
+          <div class="item-box"><div><b>GrabCash</b><p style="font-size:0.75rem;">20% വരെ</p></div><a href="https://grabcash.com/?ref=your_id" target="_blank" class="btn-yellow">🛍️ Join</a></div>
+          <div class="item-box"><div><b>NordVPN</b><p style="font-size:0.75rem;">30% ആവർത്തിച്ചുള്ളത്</p></div><a href="https://nordvpn.com/?ref=your_id" target="_blank" class="btn-yellow">🔒 Join</a></div>
         `;
       }
       
+      // ----- DOCTORS -----
       else if(curTab==='doctors'){
-        h+=`<div style="background:linear-gradient(to right, #ca8a04, #eab308); color:#000; padding:12px; border-radius:8px; margin-bottom:8px; font-weight:bold;"><div style="font-size:0.875rem;">തിരൂരങ്ങാടി താലൂക്ക് ഹെഡ് ഹോസ്പിറ്റൽ - OP ഷെഡ്യൂൾ</div><button onclick="window.open('https://ehealth.kerala.gov.in/','_blank')" style="background-color:#000; color:#facc15; margin-top:8px; padding:8px; border-radius:6px; width:100%; font-size:0.75rem; border:none; cursor:pointer; font-weight:bold;">eHealth Ticket</button></div>`;
-        h+=`<div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; margin-bottom:8px;"><h3 class="card-title" style="margin:0;">ഡോക്ടർമാർ</h3><button onclick="addItem('doctors')" class="btn-yellow">+ ഡോക്ടർ</button></div>`;
-        h+=`<div style="overflow-x:auto; background-color:rgba(6,78,59,0.8); border-radius:8px; border:1px solid rgba(234,179,8,0.3);"><table><tr><th>പേര്</th><th>വിഭാഗം</th><th>ദിവസം</th><th>സമയം</th><th>Action</th></tr>${stores.doctors.map(d=>`<tr><td style="font-weight:500;">${sanitize(d.name)}</td><td>${sanitize(d.dept)}</td><td>${sanitize(d.days)}</td><td>${sanitize(d.time)}</td><td><button onclick="editItem('doctors','${d.id}')" class="btn-yellow" style="padding:2px 6px;">✏️</button> <button onclick="delItem('doctors','${d.id}')" style="background-color:#b91c1c; color:white; padding:2px 6px; border-radius:4px; border:none; font-weight:bold; cursor:pointer;">🗑️</button></td></tr>`).join('')}</table></div>`;
+        h+=`<div style="background:linear-gradient(to right, #ca8a04, #eab308); color:#000; padding:12px; border-radius:8px; margin-bottom:8px; font-weight:bold;"><div style="font-size:0.875rem;">തിരൂരങ്ങാടി താലൂക്ക് ഹെഡ് ഹോസ്പിറ്റൽ - OP</div><button onclick="window.open('https://ehealth.kerala.gov.in/','_blank')" style="background-color:#000; color:#facc15; margin-top:8px; padding:8px; border-radius:6px; width:100%; font-size:0.75rem; border:none; cursor:pointer; font-weight:bold;">eHealth Ticket</button></div>`;
+        h+=`<div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; margin-bottom:8px;"><h3 class="card-title" style="margin:0;">ഡോക്ടർമാർ</h3><button onclick="addItem('doctors')" class="btn-yellow">+ Add</button></div>`;
+        h+=`<div style="overflow-x:auto; background:rgba(6,78,59,0.8); border-radius:8px; border:1px solid rgba(234,179,8,0.3);"><table><tr><th>പേര്</th><th>വിഭാഗം</th><th>ദിവസം</th><th>സമയം</th><th>Action</th></tr>${stores.doctors.map(d=>`<tr><td>${sanitize(d.name)}</td><td>${sanitize(d.dept)}</td><td>${sanitize(d.days)}</td><td>${sanitize(d.time)}</td><td><button onclick="editItem('doctors','${d.id}')" class="btn-yellow" style="padding:2px 6px;">✏️</button> <button onclick="delItem('doctors','${d.id}')" style="background:#b91c1c; color:white; padding:2px 6px; border-radius:4px; border:none; cursor:pointer;">🗑️</button></td></tr>`).join('')}</table></div>`;
       }
+      
+      // ----- OTHER TABS (alerts, emergency, shops, etc) -----
       else {
-        let titleMap = {alerts:'പൊതു അറിയിപ്പുകൾ', emergency:'അടിയന്തര നമ്പറുകൾ', shops:'കടകൾ', services:'സേവനങ്ങൾ', market:'ചന്ത', blood:'രക്തം', bus:'ബസ്', auto:'ഓട്ടോ'};
+        const titleMap = {alerts:'📢 അറിയിപ്പുകൾ', emergency:'🚨 അടിയന്തരം', shops:'🛒 കടകൾ', services:'🔧 സേവനങ്ങൾ', market:'🍅 ചന്ത', blood:'🩸 രക്തം', bus:'🚌 ബസ്', auto:'🛺 ഓട്ടോ'};
         let col = curTab;
         let title = titleMap[col] || col;
         let isAdminOnly = (col==='shops' || col==='services');
-        let addLabel = isAdminOnly ? '+ ചേർക്കുക (Admin)' : '+ ചേർക്കുക';
-        
-        h+=`<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;"><h2 class="card-title" style="margin:0;">${title}</h2><button onclick="addItem('${col}')" class="btn-yellow">${addLabel}</button></div>`;
+        h+=`<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;"><h2 class="card-title">${title}</h2><button onclick="addItem('${col}')" class="btn-yellow">${isAdminOnly ? '+ Admin' : '+ Add'}</button></div>`;
         
         if(col==='services'){
           h+=`<div style="display:flex; gap:4px; overflow-x:auto; margin-top:8px; padding-bottom:4px;">${['എല്ലാം','ഇലക്ട്രീഷ്യൻ','പ്ലംബർ','പെയിന്റർ','കാർപെന്റർ'].map(c=>`<button onclick="filterService('${c}')" class="tab-btn ${serviceFilter===c?'active':''}">${c}</button>`).join('')}</div>`; 
           let list=stores.services.filter(s=>serviceFilter==='എല്ലാം'||s.cat===serviceFilter); 
-          h+=list.map(s=>`<div class="item-box"><div><b style="font-size:0.875rem; color:#fef08a;">${sanitize(s.name)}</b><p style="font-size:0.75rem; color:#a7f3d0; margin:2px 0 0 0;">${sanitize(s.cat)} • ${sanitize(s.phone)}</p></div><div style="display:flex; gap:4px;">${isAdmin ? `<button onclick="editItem('services','${s.id}')" class="btn-yellow" style="padding:4px 8px;">✏️</button><button onclick="delItem('services','${s.id}')" style="background-color:#b91c1c; color:white; padding:4px 8px; border-radius:4px; border:none; font-weight:bold; cursor:pointer;">🗑️</button>` : ''}</div></div>`).join(''); 
-        } 
-        else {
+          h+=list.map(s=>`<div class="item-box"><div><b style="font-size:0.875rem; color:#fef08a;">${sanitize(s.name)}</b><p style="font-size:0.75rem; color:#a7f3d0;">${sanitize(s.cat)} • ${sanitize(s.phone)}</p></div><div style="display:flex; gap:4px;">${isAdmin ? `<button onclick="editItem('services','${s.id}')" class="btn-yellow" style="padding:4px 8px;">✏️</button><button onclick="delItem('services','${s.id}')" style="background:#b91c1c; color:white; padding:4px 8px; border-radius:4px; border:none; cursor:pointer;">🗑️</button>` : ''}</div></div>`).join(''); 
+        } else {
           stores[col].forEach(it => {
             let display = it.name || it.item || it.title || 'Item';
             let subInfo = it.phone || it.time || (it.price ? '₹'+it.price+' / '+it.unit : '') || it.cat || '';
             let extra = '';
             if(col==='alerts') extra = `<p style="font-size:0.65rem; color:#facc15; margin-top:2px;">തീയതി: ${it.date || 'ഇന്ന്'}</p>`;
             if(col==='emergency') extra = `<a href="tel:${it.phone}" class="btn-yellow" style="text-decoration:none; padding:4px 8px;">📞 വിളിക്കുക</a>`;
-            
-            h+=`<div class="item-box"><div><b style="font-size:0.875rem; color:#fef08a;">${sanitize(display)}</b><p style="font-size:0.75rem; color:#a7f3d0; margin:2px 0 0 0;">${sanitize(subInfo)}</p>${extra}</div><div style="display:flex; gap:4px;">${isAdmin ? `<button onclick="editItem('${col}','${it.id}')" class="btn-yellow" style="padding:4px 8px;">✏️</button><button onclick="delItem('${col}','${it.id}')" style="background-color:#b91c1c; color:white; padding:4px 8px; border-radius:4px; border:none; font-weight:bold; cursor:pointer;">🗑️</button>` : ''}</div></div>`;
+            h+=`<div class="item-box"><div><b style="font-size:0.875rem; color:#fef08a;">${sanitize(display)}</b><p style="font-size:0.75rem; color:#a7f3d0;">${sanitize(subInfo)}</p>${extra}</div><div style="display:flex; gap:4px;">${isAdmin ? `<button onclick="editItem('${col}','${it.id}')" class="btn-yellow" style="padding:4px 8px;">✏️</button><button onclick="delItem('${col}','${it.id}')" style="background:#b91c1c; color:white; padding:4px 8px; border-radius:4px; border:none; cursor:pointer;">🗑️</button>` : ''}</div></div>`;
           });
         }
       }
       
-      h+='<p style="font-size:0.75rem; color:rgba(254,240,138,0.8); margin-top:16px; text-align:center; font-weight:500;">🔴 LIVE: Admin Approved News & Auto Feeds.</p>';
+      h+='<p style="font-size:0.75rem; color:rgba(254,240,138,0.8); margin-top:16px; text-align:center;">🔴 LIVE: Auto News & User Updates</p>';
       document.getElementById('content').innerHTML = h;
-      console.log('✅ Content rendered successfully.');
     } catch(e) {
       console.error('❌ renderContent error:', e);
-      document.getElementById('content').innerHTML = `<div class="card" style="color:#f87171;">⚠️ Error loading content. Check console (F12). Error: ${e.message}</div>`;
+      document.getElementById('content').innerHTML = `<div class="card" style="color:#f87171;">⚠️ Error: ${e.message}</div>`;
     }
   }
   
@@ -755,9 +698,7 @@ try {
   updateAdminBtn(); 
   renderTabs(); 
   renderContent();
-  console.log('✅ Initial render complete.');
   
-  // Auto News Interval (5 minutes)
   if(localStorage.getItem('autoNews') !== 'off') {
     document.getElementById('autoBtn').innerText = '🔴 AUTO LIVE ON';
     setTimeout(fetchAutoNews, 3000);
@@ -767,9 +708,42 @@ try {
   }
   
 } catch(e) {
-  console.error('🔥 FATAL SCRIPT ERROR:', e);
-  document.body.innerHTML = `<div style="padding:20px; background:#1a1a2e; color:#f87171; font-size:1.2rem;">🚨 Script error. Please check console (F12). Error: ${e.message}</div>`;
+  console.error('🔥 FATAL:', e);
+  document.body.innerHTML = `<div style="padding:20px; background:#1a1a2e; color:#f87171;">🚨 Script error: ${e.message}</div>`;
 }
 </script>
 </body>
-</html>
+</html><!-- ജലനിധി -->
+<div class="govt-card">
+  <div><b>💧 ജലനിധി ബിൽ പേയ്മെന്റ്</b>
+  <p style="font-size:0.7rem; color:#a7f3d0;">തെന്നല പഞ്ചായത്ത് - Smart Pay</p></div>
+  <a href="https://jalanidhi.kerala.gov.in/" target="_blank">🔗 Open</a>
+</div>
+
+<!-- KWA ക്വിക്ക് പേ -->
+<div class="govt-card">
+  <div><b>💧 KWA ക്വിക്ക് പേ</b>
+  <p style="font-size:0.7rem; color:#a7f3d0;">കേരള വാട്ടർ അതോറിറ്റി</p></div>
+  <a href="https://epay.kwa.kerala.gov.in/" target="_blank">🔗 Open</a>
+</div>
+
+<!-- ജനന സർട്ടിഫിക്കറ്റ് -->
+<div class="govt-card">
+  <div><b>📜 ജനന സർട്ടിഫിക്കറ്റ്</b>
+  <p style="font-size:0.7rem; color:#a7f3d0;">K-SMART വഴി ഓൺലൈൻ അപേക്ഷ</p></div>
+  <a href="http://lsgkerala.gov.in/ml/e-governance/certificates" target="_blank">🔗 Open</a>
+</div>
+
+<!-- മരണ സർട്ടിഫിക്കറ്റ് -->
+<div class="govt-card">
+  <div><b>📜 മരണ സർട്ടിഫിക്കറ്റ്</b>
+  <p style="font-size:0.7rem; color:#a7f3d0;">K-SMART വഴി ഓൺലൈൻ അപേക്ഷ</p></div>
+  <a href="http://lsgkerala.gov.in/ml/e-governance/certificates" target="_blank">🔗 Open</a>
+</div>
+
+<!-- K-SMART ആപ്പ് -->
+<div class="govt-card">
+  <div><b>📱 K-SMART ആപ്പ്</b>
+  <p style="font-size:0.7rem; color:#a7f3d0;">സർക്കാർ സേവനങ്ങൾ ഒരിടത്ത്</p></div>
+  <a href="https://play.google.com/store/apps/details?id=com.lsgd.ksmart" target="_blank">🔗 Download</a>
+</div>
